@@ -1,0 +1,27 @@
+import { Module } from '@nestjs/common';
+import { AppConfigModule } from './config/config.module';
+import { PrismaModule } from './infra/prisma/prisma.module';
+import { RedisModule } from './infra/redis/redis.module';
+import { HealthModule } from './health/health.module';
+import { AuthModule } from './auth/auth.module';
+import { CatalogModule } from './catalog/catalog.module';
+import { RouteModule } from './routes/route.module';
+import { TripModule } from './trips/trip.module';
+import { BusModule } from './bus/bus.module';
+
+@Module({
+  imports: [
+    AppConfigModule,
+    PrismaModule,
+    RedisModule,
+    HealthModule,
+    AuthModule,
+    CatalogModule,
+    RouteModule,
+    TripModule,
+    BusModule,
+  ],
+})
+export class AppModule {}
+
+

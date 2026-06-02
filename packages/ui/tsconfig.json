@@ -1,0 +1,5 @@
+{
+  "extends": "../config/tsconfig/react-lib.json",
+  "include": ["src"],
+  "exclude": ["dist", "node_modules"]
+}

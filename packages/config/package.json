@@ -1,0 +1,9 @@
+{
+  "name": "@otobus/config",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./tailwind": "./tailwind/preset.cjs"
+  },
+  "files": ["tsconfig", "tailwind"]
+}
