@@ -91,6 +91,15 @@ Docker kurulu olmadığı için seçenekler (kullanıcıya sorulacak / seçilece
 
 ## 8. GÜNCELLEME LOG
 
+- **2026-06-02 (7):** FAZ 1 — DB CANLI DOĞRULANDI + FRONTEND BAĞLANDI (claude).
+  - **Canlı doğrulama:** Neon (Postgres) + Upstash (Redis). `GET /v1/health` = `{db:up, redis:up}`. `/v1/trips?from=istanbul&to=ankara&date=2026-06-03/04` seed seferleri döndü; `/v1/trips/:id` koltuk haritası; admin login (admin@otobus.local) geçerli JWT (SUPER_ADMIN). Backend artık "çalışmadı" değil, **gerçekten çalışıyor.**
+  - **Yeni paket `@otobus/api-client`** (kaynak; web+admin `transpilePackages`): tipli REST istemcisi + `ApiError` (RFC7807) + tüm uçlar (auth/catalog/routes/bus/trips). web & admin'e dep + `src/lib/api.ts` eklendi.
+  - **web:** ana sayfa gerçek aramaya bağlandı (şehirler `/v1/catalog/cities`'ten dropdown, sonuçlar `/v1/trips`); yeni **`/trips/[id]` koltuk haritası** (CSS grid, doluluk+cinsiyet renkleri; Faz 1 = yalnız görüntüleme).
+  - **admin:** login → gerçek `/v1/auth/login` (access token bellekte, refresh httpOnly cookie); korumalı **`/dashboard`** (profil `/v1/auth/me` + şehir/hat/otobüs sayımları + örnek 'Şehir Ekle' CRUD + çıkış).
+  - **DOĞRULAMA:** `pnpm install` + typecheck **12/12** + build **7/7** (web+admin prod) + lint **12/12** → HEPSİ YEŞİL. Commit'ler: `d3a5730` (Faz 0+1 backend) + frontend commit.
+  - **Sıradaki:** admin'e Hat/Otobüs/Sefer oluşturma ekranları (aynı api-client) → sonra **Faz 2**: koltuk hold/eşzamanlılık + cinsiyet kuralı + booking + PNR (PLAN §18/§5/§38).
+  - **Karar/tuzak:** admin access token bellekte (XSS için localStorage yok); tam sayfa yenilemede kaybolur → ileride boot'ta `/v1/auth/refresh` ile yenilenecek.
+
 - **2026-06-01 (6):** FAZ 0 (İskelet) tamamen tamamlandı ve yeşillendi.
   - `@otobus/ui` (React ortak UI kütüphanesi) oluşturuldu; Tailwind entegrasyonu, tsup ESM/CJS/DTS yapılandırması ve `Button`, `Input` temel React stub bileşenleri kodlandı.
   - `apps/web` (Next.js App Router müşteri ön yüzü) oluşturuldu; Tailwind ve `@otobus/config/tailwind` preset entegrasyonu yapıldı. Zod tabanlı `@otobus/validators`'tan `tripSearchSchema` form doğrulamasında kullanıldı.

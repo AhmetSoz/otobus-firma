@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ['@otobus/ui', '@otobus/validators', '@otobus/types'],
+  transpilePackages: ['@otobus/ui', '@otobus/validators', '@otobus/types', '@otobus/api-client'],
 };
 
 export default nextConfig;
