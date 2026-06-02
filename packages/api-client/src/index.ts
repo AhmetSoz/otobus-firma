@@ -41,6 +41,18 @@ export interface BusSummary {
   plate: string;
   busType: { id: string; name: string };
 }
+export interface BusTypeSummary {
+  id: string;
+  name: string;
+  layoutId: string;
+  features: string[];
+}
+export interface SeatLayoutSummary {
+  id: string;
+  name: string;
+  type: string;
+  rows: number | null;
+}
 export interface TripSummary {
   id: string;
   departureAt: string;
@@ -147,6 +159,8 @@ export function createApiClient(opts: ApiClientOptions) {
       request<Terminal[]>(`/v1/catalog/terminals${cityId ? `?cityId=${cityId}` : ''}`),
     listRoutes: () => request<RouteSummary[]>(`/v1/routes`),
     listBuses: () => request<BusSummary[]>(`/v1/bus`),
+    listBusTypes: () => request<BusTypeSummary[]>(`/v1/bus/types`),
+    listSeatLayouts: () => request<SeatLayoutSummary[]>(`/v1/bus/seat-layouts`),
     // ── auth ──
     login: (body: LoginInput) =>
       request<AuthTokens>(`/v1/auth/login`, { method: 'POST', body: JSON.stringify(body) }),

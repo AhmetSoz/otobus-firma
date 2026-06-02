@@ -91,6 +91,13 @@ Docker kurulu olmadığı için seçenekler (kullanıcıya sorulacak / seçilece
 
 ## 8. GÜNCELLEME LOG
 
+- **2026-06-02 (8):** FAZ 1 admin yönetim ekranları tamam (claude).
+  - `dashboard/layout.tsx`: auth guard + yan menü + profil + çıkış (ortaklaştırıldı). `dashboard/_components.tsx` paylaşılan UI.
+  - Ekranlar: **Katalog** (şehir + otogar), **Hatlar** (şehir/otogar dropdown → 2 durak), **Otobüsler** (otobüs tipi + araç), **Seferler** (hat+otobüs+TRT kalkış→UTC+ücret; koltuklar otomatik üretilir → web aramasında görünür).
+  - api-client'a `listBusTypes` + `listSeatLayouts` eklendi.
+  - **DOĞRULAMA:** typecheck 12/12 + build 7/7 + lint 12/12 YEŞİL. Admin rotaları: `/dashboard{,/catalog,/routes,/buses,/trips}`.
+  - **Sıradaki = FAZ 2:** koltuk hold/eşzamanlılık (Redis SET NX + DB FOR UPDATE + TripSeat @@unique) + cinsiyet kuralı (§18) + booking + PNR. Opsiyonel: admin token boot'ta `/v1/auth/refresh` ile yenile; koltuk şablonu (SeatLayout) oluşturma UI.
+
 - **2026-06-02 (7):** FAZ 1 — DB CANLI DOĞRULANDI + FRONTEND BAĞLANDI (claude).
   - **Canlı doğrulama:** Neon (Postgres) + Upstash (Redis). `GET /v1/health` = `{db:up, redis:up}`. `/v1/trips?from=istanbul&to=ankara&date=2026-06-03/04` seed seferleri döndü; `/v1/trips/:id` koltuk haritası; admin login (admin@otobus.local) geçerli JWT (SUPER_ADMIN). Backend artık "çalışmadı" değil, **gerçekten çalışıyor.**
   - **Yeni paket `@otobus/api-client`** (kaynak; web+admin `transpilePackages`): tipli REST istemcisi + `ApiError` (RFC7807) + tüm uçlar (auth/catalog/routes/bus/trips). web & admin'e dep + `src/lib/api.ts` eklendi.
