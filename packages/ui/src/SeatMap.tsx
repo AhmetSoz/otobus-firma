@@ -59,7 +59,7 @@ export const SeatMap: React.FC<SeatMapProps> = ({
   const getSeatColor = (seat: Seat) => {
     const isSelected = selectedSeats.includes(seat.seatNo);
     if (isSelected) {
-      return 'bg-indigo-600 border-indigo-700 text-white hover:bg-indigo-700 shadow-md transform -translate-y-0.5 scale-105';
+      return 'bg-brand-600 border-brand-700 text-white hover:bg-brand-700 shadow-md transform -translate-y-0.5 scale-105';
     }
 
     switch (seat.status) {
@@ -75,7 +75,7 @@ export const SeatMap: React.FC<SeatMapProps> = ({
         return 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed line-through';
       case 'AVAILABLE':
       default:
-        return 'bg-white border-gray-300 text-gray-700 hover:border-indigo-500 hover:bg-indigo-50 hover:shadow';
+        return 'bg-white border-gray-300 text-gray-700 hover:border-brand-500 hover:bg-brand-50 hover:shadow';
     }
   };
 
@@ -137,7 +137,7 @@ export const SeatMap: React.FC<SeatMapProps> = ({
                     key={seat.seatNo}
                     disabled={!isClickable}
                     onClick={() => onSeatClick(seat.seatNo)}
-                    className={`h-10 rounded-xl border flex flex-col items-center justify-center font-bold text-xs transition-all duration-200 outline-none focus:ring-2 focus:ring-offset-1 focus:ring-indigo-500 ${getSeatColor(
+                    className={`h-10 rounded-xl border flex flex-col items-center justify-center font-bold text-xs transition-all duration-200 outline-none focus:ring-2 focus:ring-offset-1 focus:ring-brand-500 ${getSeatColor(
                       seat
                     )}`}
                     title={`Koltuk ${seat.seatNo} - ${seat.status}`}
@@ -171,7 +171,7 @@ export const SeatMap: React.FC<SeatMapProps> = ({
           <span>Bayan Dolu</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-4 h-4 rounded-md bg-indigo-600"></div>
+          <div className="w-4 h-4 rounded-md bg-brand-600"></div>
           <span>Seçili</span>
         </div>
       </div>

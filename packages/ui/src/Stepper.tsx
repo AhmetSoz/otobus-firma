@@ -22,9 +22,9 @@ export const Stepper: React.FC<StepperProps> = ({ steps, currentStep, className 
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 border-2 z-10 ${
                     isCompleted
-                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
+                      ? 'bg-brand-600 border-brand-600 text-white shadow-md'
                       : isActive
-                      ? 'bg-white border-indigo-600 text-indigo-600 shadow-md ring-4 ring-indigo-50'
+                      ? 'bg-white border-brand-600 text-brand-600 shadow-md ring-4 ring-brand-50'
                       : 'bg-white border-gray-200 text-gray-400'
                   }`}
                 >
@@ -49,7 +49,7 @@ export const Stepper: React.FC<StepperProps> = ({ steps, currentStep, className 
                 </div>
                 <span
                   className={`mt-2 text-xs font-semibold text-center transition-all duration-300 ${
-                    isActive ? 'text-indigo-600 font-bold' : isCompleted ? 'text-gray-600' : 'text-gray-400'
+                    isActive ? 'text-brand-600 font-bold' : isCompleted ? 'text-gray-600' : 'text-gray-400'
                   }`}
                 >
                   {step}
@@ -60,7 +60,7 @@ export const Stepper: React.FC<StepperProps> = ({ steps, currentStep, className 
               {idx < steps.length - 1 && (
                 <div className="flex-1 h-0.5 bg-gray-200 relative -top-3">
                   <div
-                    className="absolute top-0 left-0 h-full bg-indigo-600 transition-all duration-500"
+                    className="absolute top-0 left-0 h-full bg-brand-600 transition-all duration-500"
                     style={{ width: isCompleted ? '100%' : '0%' }}
                   />
                 </div>

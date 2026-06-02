@@ -4,8 +4,11 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Button, Input, Stepper, SeatMap, CountdownTimer } from '@otobus/ui';
+import { ArrowLeft, AlertTriangle, Check, Download } from 'lucide-react';
 import { ApiError, type SeatCell, type TripDetail } from '@otobus/api-client';
 import { api } from '../../../lib/api';
+import { SiteHeader } from '../../../components/SiteHeader';
+import { SiteFooter } from '../../../components/SiteFooter';
 
 type Gender = 'male' | 'female';
 
@@ -225,22 +228,21 @@ export default function TripDetailPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
-      <header className="bg-white border-b border-gray-100 shadow-sm sticky top-0 z-40">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="text-indigo-600 text-sm font-semibold hover:underline flex items-center gap-1">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      <SiteHeader />
+      <div className="bg-white border-b border-slate-100 sticky top-16 z-30">
+        <div className="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between">
+          <Link href="/" className="text-brand-600 text-sm font-semibold hover:underline flex items-center gap-1.5">
+            <ArrowLeft className="w-4 h-4" />
             Aramaya dön
           </Link>
           {holdToken && step !== 4 && (
             <CountdownTimer seconds={secondsLeft} onExpire={handleTimerExpire} />
           )}
         </div>
-      </header>
+      </div>
 
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <main className="flex-grow w-full max-w-4xl mx-auto px-4 py-8">
         {/* Stepper progress tracker */}
         <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 mb-8">
           <Stepper
@@ -251,7 +253,7 @@ export default function TripDetailPage() {
 
         {loading && (
           <div className="text-center py-20 bg-white rounded-3xl border border-gray-100 shadow-sm">
-            <svg className="animate-spin h-10 w-10 text-indigo-600 mx-auto" fill="none" viewBox="0 0 24 24">
+            <svg className="animate-spin h-10 w-10 text-brand-600 mx-auto" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
             </svg>
@@ -260,10 +262,8 @@ export default function TripDetailPage() {
         )}
 
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3.5 rounded-2xl text-sm mb-6 flex items-center gap-2 font-medium">
-            <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3.5 rounded-2xl text-sm mb-6 flex items-center gap-2.5 font-medium">
+            <AlertTriangle className="w-5 h-5 flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
@@ -271,7 +271,7 @@ export default function TripDetailPage() {
         {trip && step !== 4 && (
           <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <span className="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold uppercase border border-indigo-100 tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-md bg-brand-50 text-brand-700 text-[10px] font-bold uppercase border border-brand-100 tracking-wider">
                 {trip.bus.busType.name}
               </span>
               <h1 className="text-2xl font-black text-slate-800 tracking-tight mt-2">
@@ -283,7 +283,7 @@ export default function TripDetailPage() {
             </div>
             <div className="text-left md:text-right border-t md:border-t-0 pt-3 md:pt-0 border-gray-100">
               <span className="text-xs text-gray-400 font-semibold block">Bilet Ücreti</span>
-              <span className="text-2xl font-black text-indigo-600">{trip.basePrice} ₺</span>
+              <span className="text-2xl font-black text-brand-600">{trip.basePrice} ₺</span>
             </div>
           </div>
         )}
@@ -352,7 +352,7 @@ export default function TripDetailPage() {
                   })}
                   <div className="pt-2 flex justify-between text-sm">
                     <span className="text-gray-500 font-semibold">Toplam Tutar</span>
-                    <span className="font-black text-indigo-600 text-lg">
+                    <span className="font-black text-brand-600 text-lg">
                       {(Number(trip.basePrice) * selected.size).toFixed(2)} ₺
                     </span>
                   </div>
@@ -361,7 +361,7 @@ export default function TripDetailPage() {
               <Button
                 onClick={onHold}
                 disabled={selected.size === 0 || busy}
-                className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md tracking-wide mt-2"
+                className="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md tracking-wide mt-2"
               >
                 {busy ? 'Koltuklar Ayırtılıyor...' : 'Yolcu Bilgilerine Geç'}
               </Button>
@@ -379,7 +379,7 @@ export default function TripDetailPage() {
                 <div key={p.seatNo} className="border border-gray-100 rounded-2xl p-5 bg-gray-50/50 space-y-4">
                   <div className="flex items-center justify-between border-b border-gray-100 pb-2">
                     <span className="text-sm font-bold text-slate-800">
-                      Koltuk No: <span className="text-indigo-600">{p.seatNo}</span>
+                      Koltuk No: <span className="text-brand-600">{p.seatNo}</span>
                     </span>
                     <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
                       p.gender === 'male' ? 'bg-blue-100 text-blue-800' : 'bg-pink-100 text-pink-800'
@@ -428,7 +428,7 @@ export default function TripDetailPage() {
               <Button
                 onClick={onCompletePassengers}
                 disabled={busy}
-                className="px-8 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md"
+                className="px-8 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md"
               >
                 {busy ? 'Rezervasyon Oluşturuluyor...' : 'Ödeme Bilgilerine Geç'}
               </Button>
@@ -494,7 +494,7 @@ export default function TripDetailPage() {
                 <Button
                   onClick={onPay}
                   disabled={paymentLoading}
-                  className="px-8 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md flex items-center gap-2"
+                  className="px-8 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md flex items-center gap-2"
                 >
                   {paymentLoading ? (
                     <>
@@ -538,7 +538,7 @@ export default function TripDetailPage() {
               </div>
               <div className="border-t border-gray-50 pt-3 flex justify-between text-sm">
                 <span className="text-gray-500 font-bold">Toplam Ödeme</span>
-                <span className="font-black text-indigo-600 text-lg">
+                <span className="font-black text-brand-600 text-lg">
                   {(Number(trip.basePrice) * passengers.length).toFixed(2)} ₺
                 </span>
               </div>
@@ -549,8 +549,8 @@ export default function TripDetailPage() {
         {/* ADIM 4: Başarılı Bilet Onayı */}
         {step === 4 && pnr && passengers.length > 0 && (
           <div className="bg-white rounded-3xl border border-emerald-100 shadow-xl p-8 max-w-xl mx-auto text-center space-y-6">
-            <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-500 text-3xl mx-auto border border-emerald-100 animate-bounce">
-              ✓
+            <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-500 mx-auto border border-emerald-100">
+              <Check className="w-8 h-8" strokeWidth={3} />
             </div>
             
             <div>
@@ -561,7 +561,7 @@ export default function TripDetailPage() {
             <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100 space-y-3 text-left">
               <div className="flex justify-between border-b border-gray-100 pb-2 text-sm font-bold text-slate-800">
                 <span>PNR KODU:</span>
-                <span className="text-indigo-600 tracking-widest text-lg font-black">{pnr}</span>
+                <span className="text-brand-600 tracking-widest text-lg font-black">{pnr}</span>
               </div>
               <div className="text-xs text-gray-500 font-semibold space-y-1.5">
                 {trip && (
@@ -580,11 +580,9 @@ export default function TripDetailPage() {
                 href={`http://localhost:3001/tickets/${pnr}/pdf?lastName=${encodeURIComponent(passengers[0]!.lastName)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg transition-transform hover:-translate-y-0.5 active:translate-y-0 text-sm flex items-center justify-center gap-2"
+                className="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-lg transition-transform hover:-translate-y-0.5 active:translate-y-0 text-sm flex items-center justify-center gap-2"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
+                <Download className="w-5 h-5" />
                 PDF E-Bilet İndir
               </a>
               <Link href="/">
@@ -598,6 +596,7 @@ export default function TripDetailPage() {
           </div>
         )}
       </main>
+      <SiteFooter />
     </div>
   );
 }
