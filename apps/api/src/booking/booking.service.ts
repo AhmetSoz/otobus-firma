@@ -141,6 +141,12 @@ export class BookingService {
       }
       await tx.seatHold.deleteMany({ where: { tripId, seatNo: { in: seatNos } } });
       await tx.booking.update({ where: { id: booking.id }, data: { status: 'TICKETED' } });
+      await tx.outbox.create({
+        data: {
+          type: 'TICKET_ISSUED',
+          payload: { pnr: booking.pnr },
+        },
+      });
     });
 
     await Promise.all(seatNos.map((no) => this.redis.del(`hold:${tripId}:${no}`)));
@@ -192,5 +198,106 @@ export class BookingService {
         gender: p.gender,
       })),
     };
+  }
+
+  /** Giriş yapmış kullanıcının biletlerini getir. */
+  async getUserBookings(userId: string) {
+    return this.prisma.booking.findMany({
+      where: { userId },
+      include: {
+        passengers: {
+          include: {
+            trip: {
+              include: {
+                route: {
+                  include: {
+                    originCity: true,
+                    destCity: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  /** PNR + soyad ile bilet iptal etme. */
+  async cancel(pnr: string, lastName: string) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { pnr },
+      include: {
+        passengers: {
+          include: {
+            trip: true,
+          },
+        },
+      },
+    });
+
+    if (!booking) {
+      throw new NotFoundException('Rezervasyon bulunamadı');
+    }
+
+    const matches = booking.passengers.some(
+      (p) => p.lastName.toLowerCase() === lastName.toLowerCase(),
+    );
+    if (!matches) {
+      throw new BadRequestException('Rezervasyon bilgileri uyuşmuyor');
+    }
+
+    if (booking.status === 'CANCELLED' || booking.status === 'REFUNDED') {
+      throw new ConflictException('Bu rezervasyon zaten iptal edilmiş');
+    }
+
+    if (booking.status !== 'TICKETED' && booking.status !== 'PAID') {
+      throw new ConflictException('Bu rezervasyon iptal edilemez durumdadır');
+    }
+
+    const firstPassenger = booking.passengers[0];
+    if (!firstPassenger) {
+      throw new ConflictException('Rezervasyona ait yolcu kaydı bulunamadı');
+    }
+
+    const trip = firstPassenger.trip;
+    const timeDiffMs = new Date(trip.departureAt).getTime() - Date.now();
+    const hoursDiff = timeDiffMs / (1000 * 60 * 60);
+
+    if (hoursDiff <= 6) {
+      throw new ConflictException('Sefer kalkışına 6 saat veya daha az kala bilet iptal edilemez.');
+    }
+
+    const seatNos = booking.passengers.map((p) => p.seatNo);
+    const tripId = trip.id;
+
+    await this.prisma.$transaction(async (tx) => {
+      // 1. Booking durumunu güncelle
+      await tx.booking.update({
+        where: { id: booking.id },
+        data: { status: 'CANCELLED' },
+      });
+
+      // 2. Ödemeleri refund yap
+      await tx.payment.updateMany({
+        where: { bookingId: booking.id },
+        data: { status: 'REFUNDED' },
+      });
+
+      // 3. Koltukları serbest bırak
+      for (const no of seatNos) {
+        await tx.tripSeat.update({
+          where: { tripId_seatNo: { tripId, seatNo: no } },
+          data: {
+            status: 'AVAILABLE',
+            gender: 'EMPTY',
+            passengerId: null,
+          },
+        });
+      }
+    });
+
+    return { success: true, message: 'Rezervasyon başarıyla iptal edildi ve koltuklar serbest bırakıldı.' };
   }
 }

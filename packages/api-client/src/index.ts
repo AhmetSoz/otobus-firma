@@ -226,6 +226,13 @@ export function createApiClient(opts: ApiClientOptions) {
       ),
     getTicket: (pnr: string, lastName: string) =>
       request<TicketResult>(`/v1/tickets/${pnr}?lastName=${encodeURIComponent(lastName)}`),
+    cancelBooking: (pnr: string, lastName: string) =>
+      request<{ success: boolean; message: string }>(`/v1/bookings/${pnr}/cancel`, {
+        method: 'POST',
+        body: JSON.stringify({ pnr, lastName }),
+      }),
+    getUserBookings: () =>
+      request<any[]>(`/v1/bookings/me`, { auth: true }),
   };
 }
 

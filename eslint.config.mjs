@@ -12,6 +12,7 @@ export default tseslint.config(
       '**/coverage/**',
       '**/node_modules/**',
       '**/*.config.{js,cjs,mjs,ts}',
+      '**/*.cjs',
       'packages/db/prisma/migrations/**',
     ],
   },

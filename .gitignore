@@ -39,3 +39,5 @@ Thumbs.db
 .claude/
 .gemini/
 test-health.js
+complete-flow-test.cjs
+**/*-flow-test.cjs

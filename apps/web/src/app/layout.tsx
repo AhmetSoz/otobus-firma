@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description: 'Online otobüs bileti arama ve satın alma platformu',
 };
 
+import { CookieBanner } from './CookieBanner';
+
 export default function RootLayout({
   children,
 }: {
@@ -15,6 +17,7 @@ export default function RootLayout({
     <html lang="tr">
       <body className="antialiased min-h-screen bg-gray-50 text-gray-900 font-sans">
         {children}
+        <CookieBanner />
       </body>
     </html>
   );

@@ -196,3 +196,11 @@ export const ticketQuerySchema = z.object({
 });
 export type TicketQueryInput = z.infer<typeof ticketQuerySchema>;
 
+/** Rezervasyon/Bilet iptal etme */
+export const cancelBookingSchema = z.object({
+  pnr: z.string().min(4).max(10),
+  lastName: z.string().min(2),
+});
+export type CancelBookingInput = z.infer<typeof cancelBookingSchema>;
+
+

@@ -404,3 +404,23 @@ model Setting {
   value     Json
   updatedAt DateTime @updatedAt
 }
+
+model Invoice {
+  id        String   @id @default(cuid())
+  bookingId String   @unique
+  refNo     String
+  amount    Decimal  @db.Decimal(12, 2)
+  status    String   @default("issued") // issued | cancelled
+  createdAt DateTime @default(now())
+}
+
+model NotificationLog {
+  id        String   @id @default(cuid())
+  bookingId String?
+  type      String   // email | sms
+  recipient String
+  subject   String?
+  body      String
+  status    String   @default("sent") // sent | failed
+  createdAt DateTime @default(now())
+}
