@@ -183,11 +183,16 @@ export const createBookingSchema = z.object({
 });
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 
+/** Odeme baslatma (Faz 3A: provider stub/adapter arkasinda) */
+export const initiatePaymentSchema = z.object({
+  bookingId: z.string().cuid('Gecersiz rezervasyon ID'),
+});
+export type InitiatePaymentInput = z.infer<typeof initiatePaymentSchema>;
+
 /** Bilet sorgulama */
 export const ticketQuerySchema = z.object({
   pnr: z.string().min(4).max(10),
   lastName: z.string().min(2),
 });
 export type TicketQueryInput = z.infer<typeof ticketQuerySchema>;
-
 

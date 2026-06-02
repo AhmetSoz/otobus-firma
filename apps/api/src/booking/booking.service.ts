@@ -115,13 +115,13 @@ export class BookingService {
    * Rezervasyonu onayla — ödeme YERİNE geçici stub (gerçek iyzico Faz 3).
    * Koltukları HELD->SOLD finalize eder (transaction), hold'ları temizler.
    */
-  async confirm(pnr: string) {
+  async finalizeByBookingId(bookingId: string) {
     const booking = await this.prisma.booking.findUnique({
-      where: { pnr },
+      where: { id: bookingId },
       include: { passengers: { select: { tripId: true, seatNo: true } } },
     });
     if (!booking) throw new NotFoundException('Rezervasyon bulunamadı');
-    if (booking.status === 'TICKETED') return { pnr, status: booking.status };
+    if (booking.status === 'TICKETED') return { pnr: booking.pnr, status: booking.status };
     if (booking.status !== 'PENDING_PAYMENT') {
       throw new ConflictException('Bu rezervasyon onaylanamaz');
     }
@@ -144,7 +144,16 @@ export class BookingService {
     });
 
     await Promise.all(seatNos.map((no) => this.redis.del(`hold:${tripId}:${no}`)));
-    return { pnr, status: 'TICKETED' };
+    return { pnr: booking.pnr, status: 'TICKETED' };
+  }
+
+  async confirm(pnr: string) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { pnr },
+      select: { id: true },
+    });
+    if (!booking) throw new NotFoundException('Rezervasyon bulunamadi');
+    return this.finalizeByBookingId(booking.id);
   }
 
   /** PNR + soyad ile bilet sorgulama. */

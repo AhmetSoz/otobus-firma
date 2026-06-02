@@ -12,6 +12,7 @@ export const envSchema = z.object({
   JWT_REFRESH_TTL: z.coerce.number().default(1209600),
   CORS_ORIGINS: z.string().default(''),
   APP_BASE_URL: z.string().default('http://localhost:3000'),
+  PAYMENT_PROVIDER: z.enum(['stub', 'iyzico']).default('stub'),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -15,6 +15,7 @@ import type {
   CreateBusTypeInput,
   CreateSeatLayoutInput,
   CreateBookingInput,
+  InitiatePaymentInput,
 } from '@otobus/validators';
 import type { ProblemDetails } from '@otobus/types';
 
@@ -214,6 +215,15 @@ export function createApiClient(opts: ApiClientOptions) {
       request<BookingResult>(`/v1/bookings`, { method: 'POST', body: JSON.stringify(b) }),
     confirmBooking: (pnr: string) =>
       request<{ pnr: string; status: string }>(`/v1/bookings/${pnr}/confirm`, { method: 'POST' }),
+    initiatePayment: (b: InitiatePaymentInput, idempotencyKey: string) =>
+      request<{ bookingId: string; pnr: string; paymentId?: string; status: string }>(
+        `/v1/payments/initiate`,
+        {
+          method: 'POST',
+          body: JSON.stringify(b),
+          headers: { 'Idempotency-Key': idempotencyKey },
+        },
+      ),
     getTicket: (pnr: string, lastName: string) =>
       request<TicketResult>(`/v1/tickets/${pnr}?lastName=${encodeURIComponent(lastName)}`),
   };

@@ -91,6 +91,14 @@ Docker kurulu olmadığı için seçenekler (kullanıcıya sorulacak / seçilece
 
 ## 8. GÜNCELLEME LOG
 
+- **2026-06-02 (14):** FAZ 3A **CANLI HAPPY-PATH DOĞRULANDI + commit** (claude). Yeni akış: hold koltuk 8 → booking `TBGPET` → `POST /v1/payments/initiate` (Idempotency-Key) → **TICKETED**, koltuk 8 **SOLD**; aynı anahtarla 2. kez → birebir aynı sonuç (çift YOK). Eski/geriye-uyum: hold koltuk 9 → booking `NNNPZ7` → `POST /v1/bookings/:pnr/confirm` → **TICKETED**, koltuk 9 **SOLD**. typecheck 12/12 + lint 12/12 + build (api zinciri) yeşil. **Faz 3A TAMAM. Sıradaki: Faz 3B (e-bilet PDF + QR, hesapsız/gerçek).**
+
+- **2026-06-02 (13):** FAZ 3A başlangıcı — **ödeme stub/provider soyutlaması eklendi, mevcut confirm akışı korundu** (codex).
+  - `apps/api/src/payment/`: `PaymentProvider` portu + `StubPaymentProvider` + `PaymentService` + `PaymentController` + `PaymentModule` eklendi. Yeni uç: `POST /v1/payments/initiate` (`Idempotency-Key` zorunlu).
+  - `BookingService.confirm(pnr)` geriye uyumlu kaldı; içindeki `HELD -> SOLD + TICKETED + hold/Redis temizliği` mantığı `finalizeByBookingId(bookingId)` metoduna ayrıldı. Eski `/v1/bookings/:pnr/confirm` endpoint'i kaldırılmadı.
+  - `packages/validators`: `initiatePaymentSchema`; `packages/api-client`: `initiatePayment`; env: `PAYMENT_PROVIDER=stub`.
+  - `pnpm typecheck` 12/12, `pnpm lint` 12/12, `pnpm build` 7/7, `pnpm test` 5/5 **YEŞİL**. Dev server yeniden başlatıldı; `/v1/health` = db/redis up. Canlı rota smoke test: sahte booking ile `/v1/payments/initiate` -> `404 Rezervasyon bulunamadi`, `Idempotency-Key` yoksa `400`; eski `/v1/bookings/:pnr/confirm` sahte PNR ile `404 Rezervasyon bulunamadi` (route ayakta). Başarılı ödeme akışı DB'de gerçek koltuk satacağı için bilerek çalıştırılmadı.
+
 - **2026-06-02 (12):** KARAR — **FAZ 3 REVİZE** (claude + kullanıcı). iyzico ve hesap-gerektiren tüm servisler (SMS, U-ETDS, e-Arşiv) **şimdi YAPILMAYACAK** (müşteri adına hesap açılamaz). Hepsi **port (interface) + stub adaptör** ile kurulacak → akış çalışır, gerçek hesap gelince yalnız adaptör + `.env` değişir. **E-bilet PDF/QR gerçek yapılır.** Tam uygulama planı: **PLAN.md §46** (+ §43.2 ACL, §14.A Outbox). Sıra: 3A ödeme-stub → 3B PDF/QR → 3C outbox+bildirim → 3D U-ETDS/e-Arşiv stub → 3E iptal+hesabım → Faz 4 tasarım. Bu görev için detaylı uygulama prompt'u hazırlandı (başka AI aracına devredilebilir).
 
 - **2026-06-02 (11):** FAZ 2c — koltuk seçimi UI → **FAZ 2 TAMAM** (claude).
