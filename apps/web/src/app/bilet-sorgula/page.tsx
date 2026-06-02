@@ -2,9 +2,25 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  Search, 
+  AlertCircle, 
+  CheckCircle, 
+  Calendar, 
+  Ticket, 
+  Download, 
+  Trash2, 
+  ArrowRight, 
+  Clock, 
+  ArrowLeft 
+} from 'lucide-react';
 import { Button, Input } from '@otobus/ui';
 import { ApiError, type TicketResult } from '@otobus/api-client';
 import { api } from '../../lib/api';
+import { SiteHeader } from '../../components/SiteHeader';
+import { SiteFooter } from '../../components/SiteFooter';
 
 function formatTrt(iso: string): string {
   return new Date(iso).toLocaleString('tr-TR', {
@@ -16,6 +32,11 @@ function formatTrt(iso: string): string {
     timeZone: 'Europe/Istanbul',
   });
 }
+
+const containerVariants = {
+  hidden: { opacity: 0, y: 15 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } }
+};
 
 export default function TicketQueryPage() {
   const [pnr, setPnr] = React.useState('');
@@ -100,173 +121,286 @@ export default function TicketQueryPage() {
   }, [ticket]);
 
   return (
-    <div className="min-h-screen bg-gray-50/50 flex flex-col">
-      <header className="bg-white border-b border-gray-100 shadow-sm sticky top-0 z-40">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="text-indigo-600 text-sm font-semibold hover:underline flex items-center gap-1">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Aramaya dön
+    <div className="min-h-screen bg-slate-50/50 flex flex-col font-sans">
+      <SiteHeader />
+
+      <main className="flex-grow max-w-5xl mx-auto px-4 py-12 w-full">
+        {/* Back Link */}
+        <div className="max-w-md mx-auto md:max-w-none mb-6">
+          <Link 
+            href="/" 
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-brand-600 transition-colors group"
+          >
+            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+            Aramaya Dön
           </Link>
-          <span className="text-sm font-bold text-gray-900">Bilet Sorgulama</span>
-        </div>
-      </header>
-
-      <main className="flex-grow max-w-4xl mx-auto px-4 py-10 w-full">
-        <div className="max-w-md mx-auto bg-white rounded-3xl border border-gray-100 shadow-sm p-6 mb-8">
-          <h2 className="text-lg font-bold text-slate-800 mb-4 border-b border-gray-50 pb-2">PNR ile Bilet Sorgula</h2>
-          <form onSubmit={handleQuerySubmit} className="space-y-4">
-            <Input
-              label="PNR Kodu"
-              placeholder="Örn: X1Y2Z3"
-              value={pnr}
-              onChange={(e) => setPnr(e.target.value.toUpperCase())}
-            />
-            <Input
-              label="Yolcu Soyadı"
-              placeholder="Soyadı giriniz"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-            />
-            <Button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold"
-            >
-              {loading ? 'Sorgulanıyor...' : 'Bilet Bul'}
-            </Button>
-          </form>
         </div>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3.5 rounded-2xl text-sm mb-6 flex items-center gap-2 font-medium max-w-md mx-auto">
-            <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>{error}</span>
-          </div>
-        )}
-
-        {successMsg && (
-          <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3.5 rounded-2xl text-sm mb-6 flex items-center gap-2 font-medium max-w-md mx-auto">
-            <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>{successMsg}</span>
-          </div>
-        )}
-
-        {ticket && (
-          <div className="bg-white rounded-3xl border border-gray-100 shadow-lg p-6 md:p-8 max-w-xl mx-auto space-y-6">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-              <div>
-                <h3 className="font-extrabold text-slate-800 text-lg">Bilet Detayları</h3>
-                <p className="text-xs text-gray-400 font-semibold mt-1">
-                  Seyahat Durumu:{' '}
-                  <span
-                    className={`font-bold px-2 py-0.5 rounded-md text-[10px] uppercase tracking-wider ${
-                      ticket.status === 'TICKETED'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : ticket.status === 'CANCELLED'
-                        ? 'bg-red-100 text-red-800'
-                        : 'bg-amber-100 text-amber-800'
-                    }`}
-                  >
-                    {ticket.status === 'TICKETED' ? 'Biletlendi' : ticket.status === 'CANCELLED' ? 'İptal Edildi' : ticket.status}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          {/* Query Form Box */}
+          <div className="md:col-span-4 w-full bg-white rounded-2xl border border-slate-100 shadow-soft p-6">
+            <div className="flex items-center gap-2 mb-4 pb-2.5 border-b border-slate-100">
+              <Search className="w-5 h-5 text-brand-600" />
+              <h2 className="text-base font-extrabold text-slate-800">PNR ile Bilet Sorgula</h2>
+            </div>
+            
+            <form onSubmit={handleQuerySubmit} className="space-y-4">
+              <Input
+                label="PNR Kodu"
+                placeholder="Örn: X1Y2Z3"
+                value={pnr}
+                onChange={(e) => setPnr(e.target.value.toUpperCase())}
+              />
+              <Input
+                label="Yolcu Soyadı"
+                placeholder="Soyadınızı girin"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+              />
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full py-2.5 rounded-xl font-bold text-sm shadow-md animate-none"
+              >
+                {loading ? (
+                  <span className="flex items-center justify-center gap-1.5">
+                    <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                    Sorgulanıyor...
                   </span>
+                ) : (
+                  'Bileti Sorgula'
+                )}
+              </Button>
+            </form>
+          </div>
+
+          {/* Results/Ticket Display Box */}
+          <div className="md:col-span-8 w-full space-y-6">
+            <AnimatePresence mode="wait">
+              {/* Errors or Success Alert boxes */}
+              {error && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="bg-red-50 border border-red-100 text-red-700 px-4 py-3.5 rounded-xl text-sm flex items-center gap-2.5 font-medium shadow-sm"
+                >
+                  <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                  <span>{error}</span>
+                </motion.div>
+              )}
+
+              {successMsg && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="bg-emerald-50 border border-emerald-100 text-emerald-700 px-4 py-3.5 rounded-xl text-sm flex items-center gap-2.5 font-medium shadow-sm"
+                >
+                  <CheckCircle className="w-5 h-5 flex-shrink-0" />
+                  <span>{successMsg}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {!ticket && !loading && !error && !successMsg && (
+              <div className="text-center py-16 bg-white rounded-2xl border border-slate-100 shadow-soft">
+                <Ticket className="w-12 h-12 mx-auto text-slate-300 stroke-[1.5]" />
+                <h3 className="text-base font-bold text-slate-700 mt-4">Henüz bir sorgulama yapmadınız</h3>
+                <p className="text-xs text-slate-500 mt-2 max-w-xs mx-auto">
+                  Sol taraftaki formdan PNR kodunuzu ve soyadınızı girerek bilet detaylarınıza ulaşabilirsiniz.
                 </p>
               </div>
-              <div className="text-right">
-                <span className="text-[10px] text-gray-400 font-bold block">PNR KODU</span>
-                <span className="text-indigo-600 tracking-wider text-xl font-black">{ticket.pnr}</span>
-              </div>
-            </div>
+            )}
 
-            {/* Travel info */}
-            <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100 space-y-2">
-              <h4 className="font-bold text-slate-800 text-sm">Sefer Bilgileri</h4>
-              <div className="text-xs text-gray-500 font-semibold space-y-1">
-                <p>Güzergah: <span className="text-slate-800 font-bold">{ticket.trip.origin} → {ticket.trip.dest}</span></p>
-                <p>Kalkış Tarihi: <span className="text-slate-800 font-bold">{formatTrt(ticket.trip.departureAt)}</span></p>
-                <p>Tutar: <span className="text-slate-800 font-bold">{ticket.totalAmount} {ticket.currency}</span></p>
+            {loading && (
+              <div className="text-center py-20 bg-white rounded-2xl border border-slate-100 shadow-soft">
+                <svg className="animate-spin h-8 w-8 text-brand-600 mx-auto" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                <p className="text-sm font-bold text-slate-600 mt-4">Bilet detayları yükleniyor...</p>
               </div>
-            </div>
+            )}
 
-            {/* Passenger info */}
-            <div className="border border-gray-100 rounded-2xl p-5 space-y-3">
-              <h4 className="font-bold text-slate-800 text-sm">Yolcu ve Koltuk Bilgileri</h4>
-              <div className="space-y-2">
-                {ticket.passengers.map((p, idx) => (
-                  <div key={idx} className="flex justify-between items-center text-xs border-b border-gray-50 pb-2 last:border-b-0 last:pb-0">
-                    <span className="font-bold text-slate-700">Koltuk {p.seatNo}</span>
-                    <span className="text-gray-500 font-semibold">{p.firstName} {p.lastName}</span>
-                    <span className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
-                      p.gender === 'MALE' || p.gender === 'male' ? 'bg-blue-50 text-blue-700' : 'bg-pink-50 text-pink-700'
-                    }`}>
-                      {p.gender === 'MALE' || p.gender === 'male' ? 'Bay' : 'Bayan'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Actions */}
-            <div className="flex flex-col gap-3 pt-2">
-              {ticket.status === 'TICKETED' && (
-                <a
-                  href={`http://localhost:3001/tickets/${ticket.pnr}/pdf?lastName=${encodeURIComponent(lastName)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md transition-transform hover:-translate-y-0.5 active:translate-y-0 text-sm flex items-center justify-center gap-2"
+            <AnimatePresence>
+              {ticket && (
+                <motion.div
+                  variants={containerVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="hidden"
+                  className="space-y-6"
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  E-Bilet PDF İndir
-                </a>
-              )}
+                  {/* Retro ticket pass component */}
+                  <div className="relative bg-white rounded-3xl border border-slate-100 shadow-soft overflow-hidden flex flex-col md:flex-row">
+                    {/* Retro Notch Left */}
+                    <div className="hidden md:block absolute left-[72%] top-0 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-50 border border-slate-100 z-10" />
+                    {/* Retro Notch Right */}
+                    <div className="hidden md:block absolute left-[72%] bottom-0 -translate-x-1/2 translate-y-1/2 w-8 h-8 rounded-full bg-slate-50 border border-slate-100 z-10" />
 
-              {ticket.status === 'TICKETED' && (
-                <div className="pt-2 border-t border-gray-50">
-                  {canCancel ? (
-                    <div>
-                      <Button
-                        onClick={handleCancelBooking}
-                        disabled={cancelLoading}
-                        className="w-full py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold shadow text-sm"
-                      >
-                        {cancelLoading ? 'İptal Ediliyor...' : 'Bileti İptal Et ve İade Al'}
-                      </Button>
-                      <p className="text-[10px] text-gray-400 font-semibold mt-2 text-center">
-                        Seyahatinizin kalkış saatine {hoursLeft.toFixed(1)} saat kalmıştır. İptal kesintisiz yapılacaktır.
-                      </p>
+                    {/* Ticket Details Left (72%) */}
+                    <div className="p-6 md:p-8 flex-grow md:w-[72%] md:border-r-2 md:border-dashed md:border-slate-100 relative">
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-6">
+                        <div className="flex items-center gap-2">
+                          <span className="w-8 h-8 bg-brand-50 text-brand-600 rounded-lg flex items-center justify-center font-bold">
+                            <Ticket className="w-4 h-4" />
+                          </span>
+                          <div>
+                            <span className="text-xs text-slate-400 font-bold block leading-none">PNR KODU</span>
+                            <span className="text-lg font-black text-brand-600 tracking-wider">{ticket.pnr}</span>
+                          </div>
+                        </div>
+
+                        <div>
+                          <span
+                            className={`font-bold px-2.5 py-0.5 rounded text-[10px] uppercase tracking-wider ${
+                              ticket.status === 'TICKETED'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                                : ticket.status === 'CANCELLED'
+                                ? 'bg-red-50 text-red-700 border border-red-100'
+                                : 'bg-amber-50 text-amber-700 border border-amber-100'
+                            }`}
+                          >
+                            {ticket.status === 'TICKETED' ? 'Biletlendi' : ticket.status === 'CANCELLED' ? 'İptal Edildi' : ticket.status}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Travel Details */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+                        <div className="space-y-1">
+                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">GÜZERGAH</span>
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-slate-800 text-sm">{ticket.trip.origin}</span>
+                            <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                            <span className="font-bold text-slate-800 text-sm">{ticket.trip.dest}</span>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1">
+                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">KALKIŞ ZAMANI</span>
+                          <div className="flex items-center gap-1.5">
+                            <Calendar className="w-4 h-4 text-brand-500" />
+                            <span className="font-bold text-slate-800 text-sm">{formatTrt(ticket.trip.departureAt)}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Passenger Details */}
+                      <div className="space-y-3">
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">YOLCU VE KOLTUK BİLGİLERİ</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {ticket.passengers.map((p, idx) => (
+                            <div 
+                              key={idx} 
+                              className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs"
+                            >
+                              <div className="flex items-center gap-2">
+                                <span className="w-6 h-6 rounded-md bg-white border border-slate-200 flex items-center justify-center font-bold text-slate-700">
+                                  {p.seatNo}
+                                </span>
+                                <span className="text-slate-800 font-bold">{p.firstName} {p.lastName}</span>
+                              </div>
+                              <span className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
+                                p.gender === 'MALE' || p.gender === 'male' ? 'bg-blue-50 text-blue-700 border border-blue-100' : 'bg-pink-50 text-pink-700 border border-pink-100'
+                              }`}>
+                                {p.gender === 'MALE' || p.gender === 'male' ? 'Bay' : 'Bayan'}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     </div>
-                  ) : (
-                    <div>
-                      <Button
-                        disabled
-                        className="w-full py-3 rounded-2xl bg-gray-200 text-gray-400 font-bold text-sm cursor-not-allowed border-none shadow-none"
-                      >
-                        İptal Edilemez
-                      </Button>
-                      <p className="text-[10px] text-red-500 font-bold mt-2 text-center">
-                        {hoursLeft <= 6 
-                          ? `Seyahate 6 saat veya daha az kala bilet iptali yapılamaz (Kalan süre: ${hoursLeft.toFixed(1)} saat).`
-                          : 'Bu bilet iptal edilebilir durumda değildir.'}
-                      </p>
+
+                    {/* Ticket Details Right (28%) */}
+                    <div className="p-6 md:p-8 bg-slate-50/50 md:w-[28%] flex flex-col items-center justify-between gap-6 relative">
+                      {/* QR verification area */}
+                      <div className="flex flex-col items-center text-center">
+                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider mb-2.5">BİLET DOĞRULAMA</span>
+                        <div className="w-32 h-32 bg-white p-2 rounded-xl border border-slate-200 shadow-sm flex items-center justify-center relative">
+                          <Image 
+                            src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(`http://localhost:3000/bilet-sorgula?pnr=${ticket.pnr}&lastName=${encodeURIComponent(lastName)}`)}`} 
+                            alt="Bilet QR Kod"
+                            width={112}
+                            height={112}
+                            unoptimized
+                            className="w-28 h-28"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="w-full space-y-2.5 text-center">
+                        <span className="text-[10px] font-black text-slate-400 block">TOPLAM TUTAR</span>
+                        <span className="text-2xl font-black text-brand-600 leading-none">
+                          {ticket.totalAmount} <span className="text-xs font-bold">{ticket.currency}</span>
+                        </span>
+                      </div>
                     </div>
-                  )}
-                </div>
+                  </div>
+
+                  {/* Actions (Download / Cancel) */}
+                  <div className="bg-white rounded-2xl border border-slate-100 shadow-soft p-6 space-y-4">
+                    {ticket.status === 'TICKETED' && (
+                      <a
+                        href={`http://localhost:3001/v1/tickets/${ticket.pnr}/pdf?lastName=${encodeURIComponent(lastName)}`}
+                        target="_blank"
+                        className="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 text-sm flex items-center justify-center gap-2"
+                      >
+                        <Download className="w-4 h-4" />
+                        E-Bilet PDF İndir
+                      </a>
+                    )}
+
+                    {ticket.status === 'TICKETED' && (
+                      <div className="border-t border-slate-100 pt-4">
+                        {canCancel ? (
+                          <div className="space-y-3">
+                            <Button
+                              onClick={handleCancelBooking}
+                              disabled={cancelLoading}
+                              className="w-full py-3 rounded-xl bg-kiremit-600 hover:bg-kiremit-700 text-white font-bold text-sm flex items-center justify-center gap-2"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                              {cancelLoading ? 'Bilet İptal Ediliyor...' : 'Bileti İptal Et ve İade Al'}
+                            </Button>
+                            <div className="flex items-center gap-2 text-xs font-bold text-slate-500 bg-slate-50 border border-slate-100 rounded-xl p-3">
+                              <Clock className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                              <span>Seyahate {hoursLeft.toFixed(1)} saat kalmıştır. Kesintisiz iptal edebilirsiniz.</span>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="space-y-3">
+                            <Button
+                              disabled
+                              className="w-full py-3 rounded-xl bg-slate-100 text-slate-400 font-bold text-sm cursor-not-allowed border-none shadow-none"
+                            >
+                              İptal Edilemez
+                            </Button>
+                            <div className="flex items-start gap-2.5 text-xs font-bold text-kiremit-700 bg-kiremit-50 border border-kiremit-100 rounded-xl p-3">
+                              <AlertCircle className="w-4.5 h-4.5 text-kiremit-600 flex-shrink-0 mt-0.5" />
+                              <span>
+                                {hoursLeft <= 6 
+                                  ? `Kalkış saatine 6 saat veya daha az kala bilet iptali yapılamaz (Kalan süre: ${hoursLeft.toFixed(1)} saat).`
+                                  : 'Bu bilet iptal edilebilir durumda değildir.'}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
               )}
-            </div>
+            </AnimatePresence>
           </div>
-        )}
+        </div>
       </main>
 
-      <footer className="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-center text-xs font-semibold">
-        © 2026 OTOBÜSPLATFORMU · KVKK ve U-ETDS Uyumlu · e-Bilet Altyapısı
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
