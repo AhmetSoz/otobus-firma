@@ -1,21 +1,31 @@
 import type { Metadata } from 'next';
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
-
-export const metadata: Metadata = {
-  title: 'Otobüs Bileti Satış Platformu',
-  description: 'Online otobüs bileti arama ve satın alma platformu',
-};
-
 import { CookieBanner } from './CookieBanner';
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const inter = Inter({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-jakarta',
+  weight: ['600', '700', '800'],
+  display: 'swap',
+});
+
+export const metadata: Metadata = {
+  title: 'Anadolu Seyahat — Online Otobüs Bileti',
+  description:
+    'Anadolu’nun köklü firmasından konforlu ve güvenli şehirlerarası otobüs bileti. Sefer ara, koltuk seç, güvenle satın al.',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr">
-      <body className="antialiased min-h-screen bg-gray-50 text-gray-900 font-sans">
+    <html lang="tr" className={`${inter.variable} ${jakarta.variable}`}>
+      <body className="antialiased min-h-screen bg-white text-slate-900 font-sans">
         {children}
         <CookieBanner />
       </body>

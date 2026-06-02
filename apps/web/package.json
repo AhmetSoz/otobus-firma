@@ -12,6 +12,7 @@
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
     "framer-motion": "^11.11.0",
+    "lucide-react": "^0.456.0",
     "@otobus/api-client": "workspace:*",
     "@otobus/types": "workspace:*",
     "@otobus/ui": "workspace:*",

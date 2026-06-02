@@ -1,6 +1,7 @@
 /**
  * Ortak Tailwind preset — apps/web ve apps/admin tarafından kullanılır.
- * Renk paleti placeholder; firmanın logosu gelince marka renkleri netleşecek.
+ * Kurumsal mavi (brand) + geleneksel sıcak kiremit (terracotta) aksan.
+ * Fontlar next/font CSS değişkenleriyle gelir (web'de yüklenir; admin'de sistem fontuna düşer).
  */
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -19,12 +20,29 @@ module.exports = {
           800: '#073999',
           900: '#052866',
         },
+        kiremit: {
+          50: '#fdf3ee',
+          100: '#fbe3d6',
+          200: '#f6c3a8',
+          300: '#ef9d76',
+          400: '#e57647',
+          500: '#d75a2b',
+          600: '#c2410c',
+          700: '#9a3412',
+          800: '#7c2d12',
+          900: '#652210',
+        },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['var(--font-jakarta)', 'var(--font-inter)', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         DEFAULT: '0.5rem',
+      },
+      boxShadow: {
+        soft: '0 4px 24px -8px rgba(15, 23, 42, 0.12)',
+        card: '0 10px 36px -14px rgba(15, 23, 42, 0.18)',
       },
     },
   },
