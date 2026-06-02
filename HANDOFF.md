@@ -91,6 +91,11 @@ Docker kurulu olmadığı için seçenekler (kullanıcıya sorulacak / seçilece
 
 ## 8. GÜNCELLEME LOG
 
+- **2026-06-02 (9):** FAZ 2 BAŞLADI — koltuk HOLD çekirdeği CANLI DOĞRULANDI (claude).
+  - `apps/api/src/inventory/`: **GenderRuleService** (satır içi çift/komşu hesabı + cinsiyet kuralı §18), **HoldService** (Redis `SET NX EX` dağıtık kilit + DB koşullu `updateMany` AVAILABLE→HELD + `seat_holds` + lazy `releaseExpired`), **HoldsController** (`POST /v1/holds`, `DELETE /v1/holds/:token`). app.module'e bağlandı.
+  - **CANLI TEST (Neon+Upstash):** koltuk tut→token ✅ · komşuya farklı cinsiyet→`409 cinsiyet kuralı` ✅ · aynı koltuğu tekrar→`409 müsait değil` (çift satış engellendi) ✅ · aynı cinsiyet komşu→ok ✅ · release→temizlik ✅. typecheck/lint/build yeşil.
+  - **Sıradaki:** (a) booking + **PNR** (hold→rezervasyon; finalize SOLD; ödeme Faz 3 stub), (b) frontend **koltuk seçimi** (cinsiyet seçimi + geri sayım + yolcu formu). Not: trip detail seat map cinsiyet `allowedGender` ile zenginleştirilebilir; lazy releaseExpired şu an hold() içinde.
+
 - **2026-06-02 (8):** FAZ 1 admin yönetim ekranları tamam (claude).
   - `dashboard/layout.tsx`: auth guard + yan menü + profil + çıkış (ortaklaştırıldı). `dashboard/_components.tsx` paylaşılan UI.
   - Ekranlar: **Katalog** (şehir + otogar), **Hatlar** (şehir/otogar dropdown → 2 durak), **Otobüsler** (otobüs tipi + araç), **Seferler** (hat+otobüs+TRT kalkış→UTC+ücret; koltuklar otomatik üretilir → web aramasında görünür).
