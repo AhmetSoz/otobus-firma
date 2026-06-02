@@ -140,15 +140,15 @@ export default function HomePage() {
     {
       question: 'Evcil hayvanımla seyahat edebilir miyim?',
       answer:
-        'Aşı karneli evcil hayvanlarınız (kedi, köpek, kuş vb.), özel taşıma çantalarında olmak koşuluyla, yalnızca araçların bagaj bölümünde güvenli şekilde seyahat edebilirler. Yolcu kabininde rehber köpekler dışında evcil hayvan taşınamamaktadır.',
+        'Aşı karneli evcil hayvanlarınız, özel taşıma çantalarında olmak koşuluyla, yalnızca araçların bagaj bölümünde güvenli şekilde seyahat edebilirler. Yolcu kabininde rehber köpekler dışında evcil hayvan taşınamamaktadır.',
     },
   ];
 
-  const trustBadges = [
-    { icon: '🔒', title: 'Güvenli Ödeme', desc: '3D Secure korumalı' },
-    { icon: '⚡', title: 'Anında E-Bilet', desc: 'PDF + QR, saniyeler içinde' },
-    { icon: '🎧', title: '7/24 Destek', desc: 'Her zaman yanınızdayız' },
-    { icon: '🛡️', title: 'KVKK Uyumlu', desc: 'Verileriniz güvende' },
+  const trustBadges: { icon: React.ReactNode; title: string; desc: string }[] = [
+    { icon: <IconShield />, title: 'Güvenli Ödeme', desc: '3D Secure korumalı' },
+    { icon: <IconTicket />, title: 'Anında E-Bilet', desc: 'PDF + QR, saniyeler içinde' },
+    { icon: <IconHeadset />, title: '7/24 Destek', desc: 'Her zaman yanınızdayız' },
+    { icon: <IconRoad />, title: 'Köklü Hizmet', desc: 'Anadolu’nun güvenilir firması' },
   ];
 
   return (
@@ -162,7 +162,7 @@ export default function HomePage() {
             name: 'Otobüs Platformu',
             url: 'http://localhost:3000',
             description:
-              'Konforlu ve güvenli şehirlerarası otobüs bileti arama ve satın alma platformu.',
+              'Anadolu’nun köklü firmasından konforlu ve güvenli şehirlerarası otobüs bileti.',
             potentialAction: {
               '@type': 'SearchAction',
               target: 'http://localhost:3000/?from={from}&to={to}&date={date}',
@@ -176,11 +176,11 @@ export default function HomePage() {
       <header className="bg-white/90 backdrop-blur border-b border-slate-100 sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-4 py-3.5 flex justify-between items-center">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-10 h-10 bg-gradient-to-br from-brand-600 to-brand-700 rounded-xl flex items-center justify-center text-white font-extrabold text-xl shadow-md shadow-brand-600/20">
-              O
-            </div>
+            <span className="w-10 h-10 bg-gradient-to-br from-brand-600 to-brand-700 rounded-xl flex items-center justify-center text-white shadow-md shadow-brand-600/20">
+              <IconBusMark />
+            </span>
             <span className="text-xl font-extrabold tracking-tight text-slate-900">
-              OTOBÜS<span className="text-brand-600">PLATFORMU</span>
+              ANADOLU<span className="text-brand-600">SEYAHAT</span>
             </span>
           </Link>
           <div className="flex items-center gap-3 sm:gap-4">
@@ -199,38 +199,52 @@ export default function HomePage() {
       </header>
 
       <main className="flex-grow">
-        {/* Hero — aydınlık & kurumsal */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-brand-50/70 via-white to-white px-4 pt-16 pb-12">
+        {/* Hero — aydınlık & kurumsal + geleneksel Anadolu dokunuşu */}
+        <section className="relative overflow-hidden bg-gradient-to-b from-brand-50/70 via-white to-white px-4 pt-14 pb-8">
           <div className="absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_at_top,rgba(11,95,255,0.10),transparent_60%)] pointer-events-none" />
+
           <motion.div
             variants={stagger}
             initial="hidden"
             animate="show"
-            className="max-w-3xl mx-auto relative z-10 text-center mb-10"
+            className="max-w-3xl mx-auto relative z-10 text-center mb-8"
           >
             <motion.span
               variants={fadeUp}
-              className="inline-block px-3.5 py-1.5 rounded-full bg-brand-50 text-brand-700 text-xs font-bold uppercase tracking-wider border border-brand-100"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 text-orange-700 text-xs font-bold uppercase tracking-wider border border-orange-100"
             >
-              Şehirlerarası Otobüs Bileti
+              <IconRoad className="w-3.5 h-3.5" />
+              Anadolu’nun Köklü Otobüs Firması
             </motion.span>
             <motion.h1
               variants={fadeUp}
               className="text-4xl md:text-5xl font-extrabold tracking-tight mt-5 mb-4 text-slate-900 leading-[1.1]"
             >
-              Konforlu Yolculuk,
+              Memleket Yolu,
               <br className="hidden sm:block" /> <span className="text-brand-600">Güvenli Bilet</span>
             </motion.h1>
             <motion.p variants={fadeUp} className="text-lg text-slate-500 max-w-xl mx-auto font-medium">
-              Saniyeler içinde sefer arayın, koltuğunuzu seçin ve güvenli ödemeyle biletinizi alın.
+              Yıllara dayanan tecrübeyle; sefer arayın, koltuğunuzu seçin, güvenle yolculayın.
             </motion.p>
+          </motion.div>
+
+          {/* Otobüs illüstrasyonu */}
+          <motion.div
+            initial={{ opacity: 0, x: -60 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.7, ease: 'easeOut', delay: 0.1 }}
+            className="max-w-2xl mx-auto relative z-10 mb-6"
+          >
+            <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}>
+              <BusIllustration />
+            </motion.div>
           </motion.div>
 
           {/* Arama paneli */}
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: 'easeOut', delay: 0.15 }}
+            transition={{ duration: 0.55, ease: 'easeOut', delay: 0.2 }}
             className="max-w-4xl mx-auto bg-white p-6 md:p-7 rounded-3xl shadow-xl shadow-slate-200/70 ring-1 ring-slate-100 relative z-10"
           >
             <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 md:grid-cols-4 gap-5 items-end">
@@ -302,15 +316,16 @@ export default function HomePage() {
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                       </svg>
                     ) : (
-                      'Ara'
+                      'Sefer Ara'
                     )}
                   </Button>
                 </motion.div>
               </div>
             </form>
             {cities.length === 0 && (
-              <div className="flex items-center gap-2 text-xs text-amber-600 mt-4 bg-amber-50 p-2.5 rounded-xl border border-amber-100 font-medium">
-                <span>⚠️ Şehir verileri yükleniyor — API sunucusunun (Port 3001) açık olduğundan emin olun.</span>
+              <div className="flex items-center gap-2 text-xs text-amber-700 mt-4 bg-amber-50 p-2.5 rounded-xl border border-amber-100 font-medium">
+                <IconAlert className="w-4 h-4 flex-shrink-0" />
+                <span>Şehir verileri yükleniyor — API sunucusunun (Port 3001) açık olduğundan emin olun.</span>
               </div>
             )}
           </motion.div>
@@ -321,15 +336,17 @@ export default function HomePage() {
             initial="hidden"
             whileInView="show"
             viewport={{ once: true }}
-            className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 mt-10 relative z-10"
+            className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 relative z-10"
           >
             {trustBadges.map((b) => (
               <motion.div
                 key={b.title}
                 variants={fadeUp}
-                className="flex items-center gap-3 bg-white/70 rounded-2xl p-3.5 ring-1 ring-slate-100"
+                className="flex items-center gap-3 bg-white rounded-2xl p-3.5 ring-1 ring-slate-100 shadow-sm"
               >
-                <span className="text-2xl">{b.icon}</span>
+                <span className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center flex-shrink-0">
+                  {b.icon}
+                </span>
                 <div>
                   <p className="text-sm font-bold text-slate-800 leading-tight">{b.title}</p>
                   <p className="text-xs text-slate-500 font-medium">{b.desc}</p>
@@ -339,17 +356,21 @@ export default function HomePage() {
           </motion.div>
         </section>
 
+        {/* Anadolu kilim motifi şeridi */}
+        <KilimBand />
+
         {/* Sonuçlar */}
         <section className="max-w-6xl mx-auto py-12 px-4">
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3.5 rounded-xl text-sm mb-8 flex items-center gap-2 font-medium max-w-4xl mx-auto">
-              <span>⛔ {error}</span>
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3.5 rounded-xl text-sm mb-8 flex items-center gap-2.5 font-medium max-w-4xl mx-auto">
+              <IconAlert className="w-5 h-5 flex-shrink-0" />
+              <span>{error}</span>
             </div>
           )}
 
           {results && results.length === 0 && (
             <div className="text-center py-16 bg-white rounded-3xl ring-1 ring-slate-100 shadow-sm max-w-4xl mx-auto">
-              <span className="text-4xl">🔍</span>
+              <IconSearch className="w-12 h-12 mx-auto text-slate-300" />
               <h3 className="text-lg font-bold text-slate-800 mt-4">Aradığınız kriterlere uygun sefer bulunamadı</h3>
               <p className="text-sm text-slate-500 mt-2">Başka bir tarih veya güzergah deneyin.</p>
             </div>
@@ -450,7 +471,7 @@ export default function HomePage() {
                 <div className="md:col-span-3 flex flex-col gap-4">
                   {filteredResults && filteredResults.length === 0 ? (
                     <div className="text-center py-16 bg-white rounded-3xl ring-1 ring-slate-100 shadow-sm w-full">
-                      <span className="text-4xl">🔍</span>
+                      <IconSearch className="w-12 h-12 mx-auto text-slate-300" />
                       <h3 className="text-lg font-bold text-slate-800 mt-4">Filtrelere uygun sefer yok</h3>
                       <p className="text-sm text-slate-500 mt-2">Filtreleri temizleyip tekrar deneyin.</p>
                     </div>
@@ -522,7 +543,7 @@ export default function HomePage() {
             >
               <h2 className="text-2xl font-extrabold text-slate-900 mb-2">Popüler Güzergahlar</h2>
               <p className="text-slate-500 text-sm max-w-sm mx-auto font-medium">
-                En çok tercih edilen hatlarla konforla seyahat edin.
+                Anadolu’nun dört bir yanına düzenli ve konforlu seferler.
               </p>
             </motion.div>
 
@@ -558,7 +579,7 @@ export default function HomePage() {
                   </div>
                   <div className="text-right">
                     <span className="text-xs text-slate-400 font-semibold block">Fiyatlar</span>
-                    <span className="text-lg font-black text-brand-600">{route.price} ₺'den</span>
+                    <span className="text-lg font-black text-brand-600">{route.price} ₺’den</span>
                   </div>
                 </motion.button>
               ))}
@@ -615,14 +636,16 @@ export default function HomePage() {
         </section>
       </main>
 
+      <KilimBand />
       <footer className="bg-slate-900 text-slate-400 py-12">
         <div className="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 mb-8 text-sm">
           <div>
             <span className="text-lg font-extrabold text-white">
-              OTOBÜS<span className="text-brand-400">PLATFORMU</span>
+              ANADOLU<span className="text-brand-400">SEYAHAT</span>
             </span>
             <p className="text-slate-400 leading-relaxed font-medium mt-3">
-              Şehirlerarası seyahatlerinizde konforlu, güvenli ve hızlı biletleme.
+              Anadolu’nun köklü firması; şehirlerarası seyahatlerinizde konforlu, güvenli ve sıcak bir
+              yolculuk.
             </p>
           </div>
           <div>
@@ -637,13 +660,131 @@ export default function HomePage() {
             <h4 className="font-bold text-white text-base mb-3">İletişim</h4>
             <p className="text-slate-400 font-medium mb-2">7/24 Müşteri Destek</p>
             <span className="text-lg font-black text-brand-400 block mb-2">0850 390 00 00</span>
-            <p className="text-xs text-slate-500 font-medium">destek@otobusplatformu.com</p>
+            <p className="text-xs text-slate-500 font-medium">destek@anadoluseyahat.com</p>
           </div>
         </div>
         <div className="max-w-6xl mx-auto px-4 text-center text-xs text-slate-600 border-t border-slate-800 pt-6 font-semibold">
-          © 2026 OTOBÜSPLATFORMU · U-ETDS ve KVKK uyumlu · Güvenli ödeme
+          © 2026 ANADOLUSEYAHAT · U-ETDS ve KVKK uyumlu · Güvenli ödeme
         </div>
       </footer>
     </div>
+  );
+}
+
+/* ───────────── Görsel bileşenler (SVG — emoji yok) ───────────── */
+
+function BusIllustration() {
+  return (
+    <svg viewBox="0 0 460 170" className="w-full h-auto" role="img" aria-label="Otobüs illüstrasyonu">
+      {/* yol gölgesi */}
+      <ellipse cx="230" cy="150" rx="200" ry="10" fill="#0f172a" opacity="0.06" />
+      {/* gövde */}
+      <rect x="24" y="28" width="412" height="96" rx="20" fill="#ffffff" stroke="#0B5FFF" strokeWidth="3.5" />
+      {/* ön cam */}
+      <path d="M40 44 q0-16 18-16 h26 v44 h-44 q-2 0 -2-2 z" fill="#dbeafe" />
+      {/* kapı */}
+      <rect x="92" y="48" width="16" height="60" rx="3" fill="#bfdbfe" stroke="#93c5fd" />
+      {/* pencereler */}
+      <g fill="#cfe2ff">
+        {[124, 168, 212, 256, 300, 344, 388].map((x) => (
+          <rect key={x} x={x} y="46" width="34" height="28" rx="6" />
+        ))}
+      </g>
+      {/* sıcak kiremit aksan şeridi (gelenek) */}
+      <rect x="24" y="98" width="412" height="9" fill="#c2410c" />
+      <rect x="24" y="107" width="412" height="3" fill="#9a3412" opacity="0.7" />
+      {/* far */}
+      <circle cx="430" cy="92" r="4" fill="#f59e0b" />
+      {/* tekerlekler */}
+      <g>
+        <circle cx="120" cy="126" r="20" fill="#1e293b" />
+        <circle cx="120" cy="126" r="8" fill="#cbd5e1" />
+        <circle cx="340" cy="126" r="20" fill="#1e293b" />
+        <circle cx="340" cy="126" r="8" fill="#cbd5e1" />
+      </g>
+      {/* yazı */}
+      <text x="235" y="68" textAnchor="middle" fontSize="15" fontWeight="800" fill="#0B5FFF" letterSpacing="1">
+        ANADOLU SEYAHAT
+      </text>
+    </svg>
+  );
+}
+
+function KilimBand() {
+  // Anadolu kilim motifi — tekrarlayan baklava/çengel deseni
+  return (
+    <div className="w-full h-6 overflow-hidden" aria-hidden="true">
+      <svg width="100%" height="24" preserveAspectRatio="xMidYMid">
+        <defs>
+          <pattern id="kilim" width="48" height="24" patternUnits="userSpaceOnUse">
+            <path d="M0 12 L12 2 L24 12 L12 22 Z" fill="none" stroke="#c2410c" strokeWidth="1.6" />
+            <path d="M24 12 L36 2 L48 12 L36 22 Z" fill="#c2410c" opacity="0.22" />
+            <path d="M12 12 h0.5 M36 12 h0.5" stroke="#9a3412" strokeWidth="2" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="24" fill="url(#kilim)" opacity="0.85" />
+      </svg>
+    </div>
+  );
+}
+
+function IconBusMark() {
+  return (
+    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <rect x="3" y="5" width="18" height="12" rx="3" />
+      <path d="M3 11h18" strokeWidth="1.6" />
+      <circle cx="7.5" cy="18.5" r="1.6" fill="currentColor" stroke="none" />
+      <circle cx="16.5" cy="18.5" r="1.6" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+function IconShield({ className = 'w-5 h-5' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" />
+      <path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function IconTicket({ className = 'w-5 h-5' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M4 7h16a0 0 0 010 0v3a2 2 0 000 4v3a0 0 0 010 0H4a0 0 0 010 0v-3a2 2 0 000-4V7z" />
+      <path d="M14 7v10" strokeDasharray="2 2" />
+    </svg>
+  );
+}
+function IconHeadset({ className = 'w-5 h-5' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M4 13v-1a8 8 0 1116 0v1" />
+      <rect x="3" y="13" width="4" height="6" rx="1.5" />
+      <rect x="17" y="13" width="4" height="6" rx="1.5" />
+      <path d="M21 19a3 3 0 01-3 3h-3" strokeLinecap="round" />
+    </svg>
+  );
+}
+function IconRoad({ className = 'w-5 h-5' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M7 3L4 21M17 3l3 18" strokeLinecap="round" />
+      <path d="M12 4v3M12 11v3M12 18v2" strokeLinecap="round" />
+    </svg>
+  );
+}
+function IconAlert({ className = 'w-5 h-5' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M12 3l9 16H3L12 3z" strokeLinejoin="round" />
+      <path d="M12 10v4M12 17h.01" strokeLinecap="round" />
+    </svg>
+  );
+}
+function IconSearch({ className = 'w-5 h-5' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M21 21l-4.3-4.3" strokeLinecap="round" />
+    </svg>
   );
 }
