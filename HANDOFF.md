@@ -4,7 +4,7 @@
 > hem de başka bir AI aracı bunu + **[PLAN.md](PLAN.md)** (kanonik plan) + `.claude` hafızasını
 > okuyarak devralabilir. **Her anlamlı adımdan sonra güncellenir.**
 >
-> Son güncelleme: 2026-06-02 · Aşama: **Faz 1 + Faz 2 TAMAM (canlı doğrulandı) — Faz 3 (ödeme) sırada**
+> Son güncelleme: 2026-06-02 · Aşama: **Faz 1 + Faz 2 TAMAM (canlı) — Faz 3 REVİZE (stub adaptörler, iyzico'suz) sırada; bkz. PLAN §46**
 
 ---
 
@@ -90,6 +90,8 @@ Docker kurulu olmadığı için seçenekler (kullanıcıya sorulacak / seçilece
 ---
 
 ## 8. GÜNCELLEME LOG
+
+- **2026-06-02 (12):** KARAR — **FAZ 3 REVİZE** (claude + kullanıcı). iyzico ve hesap-gerektiren tüm servisler (SMS, U-ETDS, e-Arşiv) **şimdi YAPILMAYACAK** (müşteri adına hesap açılamaz). Hepsi **port (interface) + stub adaptör** ile kurulacak → akış çalışır, gerçek hesap gelince yalnız adaptör + `.env` değişir. **E-bilet PDF/QR gerçek yapılır.** Tam uygulama planı: **PLAN.md §46** (+ §43.2 ACL, §14.A Outbox). Sıra: 3A ödeme-stub → 3B PDF/QR → 3C outbox+bildirim → 3D U-ETDS/e-Arşiv stub → 3E iptal+hesabım → Faz 4 tasarım. Bu görev için detaylı uygulama prompt'u hazırlandı (başka AI aracına devredilebilir).
 
 - **2026-06-02 (11):** FAZ 2c — koltuk seçimi UI → **FAZ 2 TAMAM** (claude).
   - `apps/web /trips/[id]`: 3 adımlı akış — (1) **koltuk seç** (cinsiyet kuralı client'ta da uygulanır, max 4) → (2) **hold** (`/v1/holds`) + **GERİ SAYIM** + yolcu formu (TCKN) → (3) `/v1/bookings` + `confirm` → **PNR ekranı**. İptal → `releaseHold`; süre dolunca otomatik serbest + uyarı.

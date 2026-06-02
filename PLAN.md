@@ -940,4 +940,26 @@ assertAllowed(tripId, seatNo, gender, token) {
 
 ---
 
+## 46. REVİZE FAZ 3 (dış hesapsız, stub adaptörler) + FAZ 4 (Tasarım/UX)
+
+**Bağlam:** iyzico (ödeme), SMS, U-ETDS, e-Arşiv → **müşteri adına hesap/başvuru** gerektirir; şimdi YAPILMAYACAK. Hepsi **port (interface) + stub adaptör** ile kurulur: tam akış bugün uçtan uca çalışır; gerçek sağlayıcı gelince **yalnız adaptör** değişir, iş mantığı sabit (§43.2 ACL + §14.A Outbox). Mevcut: Faz 0+1+2 canlı (hold/cinsiyet/booking/PNR + stub `confirm`). Faz 2'deki `confirm` → ödeme soyutlamasına taşınır. **E-bilet PDF/QR hesap gerektirmez → GERÇEK yapılır.**
+
+**3A — Ödeme soyutlaması (stub):** `apps/api/src/payment/` → `PaymentProvider` portu (`initiate/verify/refund`) + `StubPaymentProvider` (otomatik başarı), `PAYMENT_PROVIDER=stub`. Akış: createBooking(PENDING_PAYMENT) → `POST /v1/payments/initiate {bookingId}` (Idempotency-Key) → stub success → finalize (HELD→SOLD + TICKETED). `payments` tablosu; PAN asla tutulmaz. İleride `IyzicoPaymentProvider` aynı portu uygular. Web'de "TEST ÖDEME" ekranı.
+
+**3B — E-bilet PDF + QR (GERÇEK):** `apps/api/src/ticketing/` → `pdf-lib` + `qrcode`; `tickets` tablosu; dev'de yerel `storage/`; `GET /v1/tickets/:pnr/pdf`. Web'de "PDF indir" + QR.
+
+**3C — Bildirim (e-posta/SMS) stub + Outbox:** `MailPort`+`SmsPort` + `Console*Adapter` (`notifications_log`). Booking finalize transaction'ında `outbox` kaydı. **Worker** (BullMQ/Redis veya `@nestjs/schedule` polling) → retry+dead-letter → stub adaptörleri çağırır (idempotent).
+
+**3D — U-ETDS + e-Arşiv stub:** `UetdsPort`+`InvoicePort` + stub adaptör (`uetds_records`/`invoices`'a durum), Outbox ile tetiklenir; admin'de durum rozeti.
+
+**3E — İptal/İade + Hesabım:** kural motoru (§23): >6 saat iptal/iade(stub)/cüzdan; ≤6 saat engel. `POST /v1/bookings/:pnr/cancel`. Web: kayıt/giriş, **Biletlerim** (`GET /v1/me/bookings`), bilet sorgu (PNR+soyad).
+
+**FAZ 4 — Tasarım Sistemi & UX:** `@otobus/ui` genişlet (şu an Button/Input): Select/DatePicker/CityAutocomplete/Card/Modal/Toast/**Stepper**/**SeatMap**(otobüs şekli)/TripCard/PriceTag/CountdownTimer/Badge/Table/Tabs/Pagination/Skeleton/Empty/Error (§39). Token'lar (marka/logo müşteriden, şimdilik placeholder; Inter; spacing/radius/breakpoint). Sayfa cilası + **CMS** (hakkımızda/konfor/SSS/iletişim/ofisler + sözleşmeler §41) + çerez banner. Loading/empty/error; responsive; **a11y (WCAG AA)**; SEO (§43.5: hat landing + JSON-LD + sitemap + ISR; **Türkiye'de DST yok**).
+
+**DoD:** admin sefer → web ara → koltuk seç (cinsiyet+geri sayım) → yolcu → **stub ödeme** → PNR → **PDF bilet** → bilet sorgu; Outbox worker stub mail/sms/uetds/fatura üretir; iptal kuralı; typecheck/lint/build yeşil.
+
+**Dış hesap gelince (değiştir-tak):** iyzico/SMTP/Netgsm/U-ETDS/e-Arşiv → ilgili gerçek adaptör + `.env`; iş mantığı aynı.
+
+---
+
 > **Not:** Bu dosya proje kök dizinindeki ortak plandır. Hem geliştiriciler hem de farklı AI araçları bu planı kaynak alarak ilerleyebilir. Değişiklikler bu dosyaya işlenmelidir.
