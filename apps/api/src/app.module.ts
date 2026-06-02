@@ -9,6 +9,7 @@ import { RouteModule } from './routes/route.module';
 import { TripModule } from './trips/trip.module';
 import { BusModule } from './bus/bus.module';
 import { InventoryModule } from './inventory/inventory.module';
+import { BookingModule } from './booking/booking.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { InventoryModule } from './inventory/inventory.module';
     TripModule,
     BusModule,
     InventoryModule,
+    BookingModule,
   ],
 })
 export class AppModule {}

@@ -157,4 +157,37 @@ export const createBusSchema = z.object({
 });
 export type CreateBusInput = z.infer<typeof createBusSchema>;
 
+/** Rezervasyon — Yolcu (koltuk no ile) */
+export const bookingPassengerSchema = z
+  .object({
+    seatNo: z.string().min(1),
+    firstName: z.string().min(2).max(50),
+    lastName: z.string().min(2).max(50),
+    tckn: tcknSchema.optional(),
+    passportNo: z.string().min(3).max(20).optional(),
+    gender: genderSchema,
+    birthDate: dateOnly.optional(),
+  })
+  .refine((p) => Boolean(p.tckn) || Boolean(p.passportNo), {
+    message: 'TCKN veya pasaport numarası gerekli',
+    path: ['tckn'],
+  });
+export type BookingPassengerInput = z.infer<typeof bookingPassengerSchema>;
+
+/** Rezervasyon oluşturma (hold token + yolcular) */
+export const createBookingSchema = z.object({
+  holdToken: z.string().min(1),
+  contactEmail: z.string().email().optional(),
+  contactPhone: phone.optional(),
+  passengers: z.array(bookingPassengerSchema).min(1).max(4),
+});
+export type CreateBookingInput = z.infer<typeof createBookingSchema>;
+
+/** Bilet sorgulama */
+export const ticketQuerySchema = z.object({
+  pnr: z.string().min(4).max(10),
+  lastName: z.string().min(2),
+});
+export type TicketQueryInput = z.infer<typeof ticketQuerySchema>;
+
 

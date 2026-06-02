@@ -4,6 +4,7 @@
  */
 import type {
   TripSearch,
+  HoldRequest,
   LoginInput,
   RegisterInput,
   CreateCityInput,
@@ -13,6 +14,7 @@ import type {
   CreateBusInput,
   CreateBusTypeInput,
   CreateSeatLayoutInput,
+  CreateBookingInput,
 } from '@otobus/validators';
 import type { ProblemDetails } from '@otobus/types';
 
@@ -103,6 +105,26 @@ export interface AuthTokens {
   accessToken: string;
   expiresIn: number;
 }
+export interface HoldResult {
+  holdToken: string;
+  expiresAt: string;
+  seats: string[];
+}
+export interface BookingResult {
+  pnr: string;
+  bookingId: string;
+  status: string;
+  totalAmount: string;
+  currency: string;
+}
+export interface TicketResult {
+  pnr: string;
+  status: string;
+  totalAmount: string;
+  currency: string;
+  trip: { departureAt: string; origin: string; dest: string };
+  passengers: Array<{ seatNo: string; firstName: string; lastName: string; gender: string }>;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -183,6 +205,17 @@ export function createApiClient(opts: ApiClientOptions) {
       request(`/v1/bus/seat-layouts`, { method: 'POST', body: JSON.stringify(b), auth: true }),
     createTrip: (b: CreateTripInput) =>
       request<TripSummary>(`/v1/trips`, { method: 'POST', body: JSON.stringify(b), auth: true }),
+    // ── rezervasyon (Faz 2) ──
+    holdSeats: (body: HoldRequest) =>
+      request<HoldResult>(`/v1/holds`, { method: 'POST', body: JSON.stringify(body) }),
+    releaseHold: (token: string) =>
+      request<{ released: number }>(`/v1/holds/${token}`, { method: 'DELETE' }),
+    createBooking: (b: CreateBookingInput) =>
+      request<BookingResult>(`/v1/bookings`, { method: 'POST', body: JSON.stringify(b) }),
+    confirmBooking: (pnr: string) =>
+      request<{ pnr: string; status: string }>(`/v1/bookings/${pnr}/confirm`, { method: 'POST' }),
+    getTicket: (pnr: string, lastName: string) =>
+      request<TicketResult>(`/v1/tickets/${pnr}?lastName=${encodeURIComponent(lastName)}`),
   };
 }
 

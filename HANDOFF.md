@@ -91,6 +91,12 @@ Docker kurulu olmadığı için seçenekler (kullanıcıya sorulacak / seçilece
 
 ## 8. GÜNCELLEME LOG
 
+- **2026-06-02 (10):** FAZ 2b — booking + PNR CANLI DOĞRULANDI (claude).
+  - `apps/api/src/booking/`: **BookingService** (hold→rezervasyon `PENDING_PAYMENT`; **PNR** üretimi, belirsiz karakter yok; `confirm` = **ödeme stub** → koltuk `HELD→SOLD` transaction + hold temizliği + Redis kilidi sil; `findByPnr` bilet sorgu), **BookingController** (`POST /v1/bookings`, `POST /v1/bookings/:pnr/confirm`), **TicketController** (`GET /v1/tickets/:pnr?lastName=`).
+  - validators: `bookingPassengerSchema` / `createBookingSchema` / `ticketQuerySchema`. api-client: `holdSeats/releaseHold/createBooking/confirmBooking/getTicket`.
+  - **CANLI TEST:** hold koltuk 7 → PNR `HJH2LR` (PENDING_PAYMENT, 450₺) → confirm → TICKETED → bilet sorgu OK → koltuk 7 **SOLD**. build 7/7 yeşil.
+  - **Sıradaki = FAZ 2c:** frontend koltuk seçimi (seç + cinsiyet + geri sayım → yolcu formu → `/v1/holds` → `/v1/bookings` → `confirm` → PNR ekranı). **Gerçek ödeme (iyzico) = Faz 3** (confirm stub'ının yerine geçecek).
+
 - **2026-06-02 (9):** FAZ 2 BAŞLADI — koltuk HOLD çekirdeği CANLI DOĞRULANDI (claude).
   - `apps/api/src/inventory/`: **GenderRuleService** (satır içi çift/komşu hesabı + cinsiyet kuralı §18), **HoldService** (Redis `SET NX EX` dağıtık kilit + DB koşullu `updateMany` AVAILABLE→HELD + `seat_holds` + lazy `releaseExpired`), **HoldsController** (`POST /v1/holds`, `DELETE /v1/holds/:token`). app.module'e bağlandı.
   - **CANLI TEST (Neon+Upstash):** koltuk tut→token ✅ · komşuya farklı cinsiyet→`409 cinsiyet kuralı` ✅ · aynı koltuğu tekrar→`409 müsait değil` (çift satış engellendi) ✅ · aynı cinsiyet komşu→ok ✅ · release→temizlik ✅. typecheck/lint/build yeşil.
