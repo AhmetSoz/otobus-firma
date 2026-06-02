@@ -4,7 +4,7 @@
 > hem de başka bir AI aracı bunu + **[PLAN.md](PLAN.md)** (kanonik plan) + `.claude` hafızasını
 > okuyarak devralabilir. **Her anlamlı adımdan sonra güncellenir.**
 >
-> Son güncelleme: 2026-06-01 · Aşama: **Faz 0 (İskelet) — devam ediyor**
+> Son güncelleme: 2026-06-02 · Aşama: **Faz 1 + Faz 2 TAMAM (canlı doğrulandı) — Faz 3 (ödeme) sırada**
 
 ---
 
@@ -90,6 +90,11 @@ Docker kurulu olmadığı için seçenekler (kullanıcıya sorulacak / seçilece
 ---
 
 ## 8. GÜNCELLEME LOG
+
+- **2026-06-02 (11):** FAZ 2c — koltuk seçimi UI → **FAZ 2 TAMAM** (claude).
+  - `apps/web /trips/[id]`: 3 adımlı akış — (1) **koltuk seç** (cinsiyet kuralı client'ta da uygulanır, max 4) → (2) **hold** (`/v1/holds`) + **GERİ SAYIM** + yolcu formu (TCKN) → (3) `/v1/bookings` + `confirm` → **PNR ekranı**. İptal → `releaseHold`; süre dolunca otomatik serbest + uyarı.
+  - typecheck 12/12 + lint 12/12 + build 7/7 yeşil.
+  - **FAZ 2 TAMAM:** hold/eşzamanlılık + cinsiyet kuralı + booking + PNR + koltuk seçimi UI. **Sıradaki = FAZ 3:** iyzico 3DS ödeme (confirm stub'ının yerine), e-bilet PDF/QR, e-posta/SMS, U-ETDS + e-Arşiv (outbox/§14.A).
 
 - **2026-06-02 (10):** FAZ 2b — booking + PNR CANLI DOĞRULANDI (claude).
   - `apps/api/src/booking/`: **BookingService** (hold→rezervasyon `PENDING_PAYMENT`; **PNR** üretimi, belirsiz karakter yok; `confirm` = **ödeme stub** → koltuk `HELD→SOLD` transaction + hold temizliği + Redis kilidi sil; `findByPnr` bilet sorgu), **BookingController** (`POST /v1/bookings`, `POST /v1/bookings/:pnr/confirm`), **TicketController** (`GET /v1/tickets/:pnr?lastName=`).
