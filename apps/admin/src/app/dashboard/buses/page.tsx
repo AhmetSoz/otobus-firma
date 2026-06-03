@@ -64,8 +64,11 @@ export default function BusesPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-xl font-bold text-gray-900">Otobüsler</h1>
+    <div className="space-y-8 animate-fade-in font-sans">
+      <div>
+        <h1 className="font-display font-black text-2xl text-slate-800 tracking-tight">Otobüs Yönetimi</h1>
+        <p className="text-xs text-slate-400 font-semibold mt-1 uppercase tracking-wider">Otobüs Modelleri, Kapasite Düzenleri ve Aktif Plakalar</p>
+      </div>
       {msg && <Banner kind="ok">{msg}</Banner>}
       {err && <Banner kind="err">{err}</Banner>}
 
@@ -130,13 +133,21 @@ export default function BusesPage() {
             Ekle
           </Button>
         </form>
-        <div className="flex flex-wrap gap-2">
-          {buses.length === 0 && <span className="text-gray-400 text-sm">Otobüs yok</span>}
-          {buses.map((b) => (
-            <span key={b.id} className="bg-gray-100 text-gray-700 text-sm px-3 py-1 rounded-full">
-              {b.plate} · {b.busType.name}
-            </span>
-          ))}
+        <div className="flex flex-wrap gap-2.5 pt-2">
+          {buses.length === 0 ? (
+            <span className="text-slate-400 text-xs font-semibold">Kayıtlı otobüs bulunamadı.</span>
+          ) : (
+            buses.map((b) => (
+              <span 
+                key={b.id} 
+                className="bg-slate-50 border border-slate-100 text-slate-600 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm hover:bg-slate-100 hover:text-slate-700 transition-all duration-200 animate-fade-in"
+              >
+                <span className="px-1.5 py-0.5 rounded bg-brand-50 border border-brand-100 text-brand-700 text-[9px] font-black">{b.plate}</span>
+                <span className="text-slate-400">•</span>
+                <span>{b.busType.name}</span>
+              </span>
+            ))
+          )}
         </div>
       </Card>
     </div>

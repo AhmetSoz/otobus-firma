@@ -42,12 +42,12 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
     <div
       className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-bold transition-all duration-300 ${
         isCritical
-          ? 'bg-red-50 border-red-200 text-red-600 animate-pulse'
-          : 'bg-indigo-50 border-indigo-200 text-indigo-700'
+          ? 'bg-orange-50 border-orange-200 text-orange-700 animate-pulse shadow-sm shadow-orange-100'
+          : 'bg-indigo-50 border-indigo-100 text-brand-600'
       } ${className}`}
     >
       <svg
-        className={`w-4 h-4 ${isCritical ? 'text-red-500' : 'text-indigo-500'}`}
+        className={`w-4 h-4 ${isCritical ? 'text-orange-600' : 'text-brand-500'}`}
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"

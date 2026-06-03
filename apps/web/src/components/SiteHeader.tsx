@@ -16,10 +16,14 @@ export function SiteHeader() {
           </Link>
         </nav>
         <div className="flex items-center gap-2.5">
-          <Button variant="outline" className="text-xs py-2 px-4 rounded-xl">
-            Giriş Yap
-          </Button>
-          <Button className="hidden sm:inline-flex text-xs py-2 px-4 rounded-xl">Üye Ol</Button>
+          <Link href="/biletlerim">
+            <Button variant="outline" className="text-xs py-2 px-4 rounded-xl">
+              Giriş Yap
+            </Button>
+          </Link>
+          <Link href="/biletlerim" className="hidden sm:inline-block">
+            <Button className="text-xs py-2 px-4 rounded-xl">Üye Ol</Button>
+          </Link>
         </div>
       </div>
     </header>

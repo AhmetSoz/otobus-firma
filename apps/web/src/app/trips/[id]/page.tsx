@@ -3,8 +3,9 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { Button, Input, Stepper, SeatMap, CountdownTimer } from '@otobus/ui';
+import { Button, Input, Stepper, SeatMap, CountdownTimer, Skeleton } from '@otobus/ui';
 import { ArrowLeft, AlertTriangle, Check, Download } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ApiError, type SeatCell, type TripDetail } from '@otobus/api-client';
 import { api } from '../../../lib/api';
 import { SiteHeader } from '../../../components/SiteHeader';
@@ -34,6 +35,34 @@ function formatTrt(iso: string): string {
   });
 }
 
+function SeljukStar({ className = 'w-6 h-6' }: { className?: string }) {
+  return (
+    <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <rect x="5" y="5" width="14" height="14" rx="1" />
+      <rect x="5" y="5" width="14" height="14" rx="1" transform="rotate(45 12 12)" />
+      <circle cx="12" cy="12" r="3" className="fill-current opacity-15" />
+      <circle cx="12" cy="12" r="1" className="fill-current" />
+    </svg>
+  );
+}
+
+function AnatolianTilePattern() {
+  return (
+    <svg className="absolute inset-0 w-full h-full opacity-[0.025] pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="anatolian-tile" width="80" height="80" patternUnits="userSpaceOnUse">
+          <path d="M40 0 L80 40 L40 80 L0 40 Z" fill="none" stroke="currentColor" strokeWidth="1" />
+          <rect x="30" y="30" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1" transform="rotate(45 40 40)" />
+          <circle cx="40" cy="40" r="4" fill="currentColor" />
+          <path d="M0 0 L10 10 M80 0 L70 10 M0 80 L10 70 M80 80 L70 70" stroke="currentColor" strokeWidth="1" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#anatolian-tile)" />
+    </svg>
+  );
+}
+
+
 // Cinsiyet kuralı (komşu kontrolü)
 function pairNeighbor(seats: SeatCell[], seatNo: string): SeatCell | null {
   const target = seats.find((s) => s.seatNo === seatNo);
@@ -53,6 +82,16 @@ function allowedGender(seats: SeatCell[], seatNo: string): 'any' | Gender {
 export default function TripDetailPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
+
+  const shouldReduceMotion = useReducedMotion();
+  const [shakeTrigger, setShakeTrigger] = React.useState(0);
+
+  const shakeAnimation = React.useMemo(() => {
+    if (shouldReduceMotion || shakeTrigger === 0) return {};
+    return {
+      x: [0, -10, 10, -10, 10, -5, 5, -2, 2, 0],
+    };
+  }, [shakeTrigger, shouldReduceMotion]);
 
   const [trip, setTrip] = React.useState<TripDetail | null>(null);
   const [loading, setLoading] = React.useState(true);
@@ -153,11 +192,13 @@ export default function TripDetailPage() {
     const hasEmptyFields = passengers.some(p => !p.firstName || !p.lastName || !p.tckn);
     if (hasEmptyFields) {
       setError('Lütfen tüm yolcuların Ad, Soyad ve TCKN alanlarını doldurun.');
+      setShakeTrigger((prev) => prev + 1);
       return;
     }
 
     if (!contactPhone) {
       setError('Lütfen iletişim telefon numaranızı doldurun.');
+      setShakeTrigger((prev) => prev + 1);
       return;
     }
 
@@ -193,6 +234,7 @@ export default function TripDetailPage() {
 
     if (!cardHolder || !cardNumber || !cardExpiry || !cardCvc) {
       setError('Lütfen tüm kart alanlarını doldurunuz.');
+      setShakeTrigger((prev) => prev + 1);
       return;
     }
 
@@ -228,11 +270,12 @@ export default function TripDetailPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-stone-50 flex flex-col relative overflow-hidden font-sans">
+      <AnatolianTilePattern />
       <SiteHeader />
-      <div className="bg-white border-b border-slate-100 sticky top-16 z-30">
+      <div className="bg-white border-b border-slate-100 sticky top-16 z-30 relative z-40">
         <div className="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between">
-          <Link href="/" className="text-brand-600 text-sm font-semibold hover:underline flex items-center gap-1.5">
+          <Link href="/" className="text-kiremit-600 text-sm font-semibold hover:underline flex items-center gap-1.5">
             <ArrowLeft className="w-4 h-4" />
             Aramaya dön
           </Link>
@@ -242,9 +285,10 @@ export default function TripDetailPage() {
         </div>
       </div>
 
-      <main className="flex-grow w-full max-w-4xl mx-auto px-4 py-8">
+      <main className="flex-grow w-full max-w-4xl mx-auto px-4 py-8 relative z-10">
         {/* Stepper progress tracker */}
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 mb-8">
+        <div className="bg-white rounded-3xl border border-stone-100 shadow-card p-6 mb-8">
+
           <Stepper
             steps={['Koltuk Seçimi', 'Yolcu Bilgileri', 'Ödeme', 'Bilet Onayı']}
             currentStep={step}
@@ -252,12 +296,65 @@ export default function TripDetailPage() {
         </div>
 
         {loading && (
-          <div className="text-center py-20 bg-white rounded-3xl border border-gray-100 shadow-sm">
-            <svg className="animate-spin h-10 w-10 text-brand-600 mx-auto" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-            </svg>
-            <p className="text-gray-500 mt-4 font-semibold text-sm">Sefer bilgileri yükleniyor...</p>
+          <div className="space-y-8">
+            {/* Sefer Bilgi Kartı Skeleton */}
+            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="space-y-2 w-full md:w-auto">
+                <Skeleton className="h-5 w-24 bg-slate-200" />
+                <Skeleton className="h-8 w-64 bg-slate-200" />
+                <Skeleton className="h-4 w-40 bg-slate-200" />
+              </div>
+              <div className="text-left md:text-right space-y-1">
+                <Skeleton className="h-3 w-16 bg-slate-200 ml-auto" />
+                <Skeleton className="h-8 w-28 bg-slate-200 ml-auto" />
+              </div>
+            </div>
+
+            {/* İki Sütunlu Yerleşim Skeleton */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {/* Koltuk Haritası Sütunu */}
+              <div className="md:col-span-2 bg-white rounded-3xl border border-gray-100 shadow-sm p-6 flex flex-col items-center">
+                <Skeleton className="h-6 w-32 mb-6 bg-slate-200" />
+                {/* Otobüs Kabini Skeleton */}
+                <div className="w-full max-w-sm border-4 border-slate-100 rounded-3xl p-6 space-y-6">
+                  {/* Ön taraf */}
+                  <div className="flex justify-between items-center pb-4 border-b-2 border-dashed border-slate-100">
+                    <Skeleton className="h-8 w-8 rounded-full bg-slate-200" />
+                    <Skeleton className="h-8 w-12 bg-slate-200" />
+                  </div>
+                  {/* Koltuk sıraları */}
+                  {[1, 2, 3, 4, 5].map((row) => (
+                    <div key={row} className="flex justify-between gap-4">
+                      <div className="flex gap-2">
+                        <Skeleton className="h-8 w-8 bg-slate-200" />
+                        <Skeleton className="h-8 w-8 bg-slate-200" />
+                      </div>
+                      <div className="w-8" /> {/* Koridor */}
+                      <Skeleton className="h-8 w-8 bg-slate-200" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Bilgi / Özet Sütunu */}
+              <div className="space-y-6">
+                <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 space-y-4">
+                  <Skeleton className="h-6 w-24 bg-slate-200" />
+                  <Skeleton className="h-12 w-full bg-slate-200" />
+                  <Skeleton className="h-4 w-40 bg-slate-200" />
+                  <div className="border-t border-slate-100 pt-4 space-y-2">
+                    <div className="flex justify-between">
+                      <Skeleton className="h-4 w-20 bg-slate-200" />
+                      <Skeleton className="h-4 w-12 bg-slate-200" />
+                    </div>
+                    <div className="flex justify-between">
+                      <Skeleton className="h-4 w-16 bg-slate-200" />
+                      <Skeleton className="h-4 w-16 bg-slate-200" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         )}
 
@@ -269,9 +366,9 @@ export default function TripDetailPage() {
         )}
 
         {trip && step !== 4 && (
-          <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bg-white rounded-3xl border-t-4 border-kiremit-600 border-x border-b border-stone-100 shadow-card p-6 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <span className="px-2.5 py-0.5 rounded-md bg-brand-50 text-brand-700 text-[10px] font-bold uppercase border border-brand-100 tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-md bg-kiremit-50 text-kiremit-700 text-[10px] font-bold uppercase border border-kiremit-100 tracking-wider">
                 {trip.bus.busType.name}
               </span>
               <h1 className="text-2xl font-black text-slate-800 tracking-tight mt-2">
@@ -283,14 +380,22 @@ export default function TripDetailPage() {
             </div>
             <div className="text-left md:text-right border-t md:border-t-0 pt-3 md:pt-0 border-gray-100">
               <span className="text-xs text-gray-400 font-semibold block">Bilet Ücreti</span>
-              <span className="text-2xl font-black text-brand-600">{trip.basePrice} ₺</span>
+              <span className="text-2xl font-black text-kiremit-700">{trip.basePrice} ₺</span>
             </div>
           </div>
         )}
 
         {/* ADIM 1: Koltuk seçimi */}
-        {trip && step === 1 && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <AnimatePresence mode="wait">
+          {trip && step === 1 && (
+            <motion.div
+              key="step-1"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.3 }}
+              className="grid grid-cols-1 md:grid-cols-3 gap-8"
+            >
             <div className="md:col-span-2">
               <SeatMap
                 layoutType={trip.layoutType as any}
@@ -310,12 +415,15 @@ export default function TripDetailPage() {
               />
             </div>
 
-            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 h-fit flex flex-col gap-5">
-              <h2 className="font-bold text-slate-800 border-b border-gray-50 pb-2">Seçim Detayı</h2>
+            <div className="bg-white rounded-3xl border border-stone-100 shadow-card p-6 h-fit flex flex-col gap-5 relative overflow-hidden">
+              <div className="absolute -bottom-2 -right-2 text-stone-100/50 w-16 h-16 pointer-events-none">
+                <SeljukStar className="w-full h-full" />
+              </div>
+              <h2 className="font-bold text-slate-800 border-b border-gray-50 pb-2 relative z-10">Seçim Detayı</h2>
               {selected.size === 0 ? (
-                <p className="text-sm text-gray-400 font-semibold text-center py-6">Koltuk şemasından koltuk seçiniz (en fazla 4 koltuk).</p>
+                <p className="text-sm text-gray-400 font-semibold text-center py-6 relative z-10">Koltuk şemasından koltuk seçiniz (en fazla 4 koltuk).</p>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-4 relative z-10">
                   {[...selected.entries()].map(([no, g]) => {
                     const allow = allowedGender(seats, no);
                     return (
@@ -352,7 +460,7 @@ export default function TripDetailPage() {
                   })}
                   <div className="pt-2 flex justify-between text-sm">
                     <span className="text-gray-500 font-semibold">Toplam Tutar</span>
-                    <span className="font-black text-brand-600 text-lg">
+                    <span className="font-black text-kiremit-700 text-lg">
                       {(Number(trip.basePrice) * selected.size).toFixed(2)} ₺
                     </span>
                   </div>
@@ -361,17 +469,25 @@ export default function TripDetailPage() {
               <Button
                 onClick={onHold}
                 disabled={selected.size === 0 || busy}
-                className="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md tracking-wide mt-2"
+                className="w-full py-3 rounded-2xl bg-kiremit-600 hover:bg-kiremit-700 text-white font-bold shadow-md tracking-wide mt-2 relative z-10"
               >
                 {busy ? 'Koltuklar Ayırtılıyor...' : 'Yolcu Bilgilerine Geç'}
               </Button>
             </div>
-          </div>
-        )}
+            </motion.div>
+          )}
 
-        {/* ADIM 2: Yolcu bilgileri */}
-        {trip && step === 2 && (
-          <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 space-y-6">
+
+          {/* ADIM 2: Yolcu bilgileri */}
+          {trip && step === 2 && (
+            <motion.div
+              key="step-2"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ ...shakeAnimation, opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.3 }}
+              className="bg-white rounded-3xl border border-stone-100 shadow-card p-6 space-y-6"
+            >
             <h2 className="font-bold text-slate-800 text-lg border-b border-gray-50 pb-3">Yolcu ve İletişim Bilgileri</h2>
             
             <div className="space-y-4">
@@ -379,8 +495,9 @@ export default function TripDetailPage() {
                 <div key={p.seatNo} className="border border-gray-100 rounded-2xl p-5 bg-gray-50/50 space-y-4">
                   <div className="flex items-center justify-between border-b border-gray-100 pb-2">
                     <span className="text-sm font-bold text-slate-800">
-                      Koltuk No: <span className="text-brand-600">{p.seatNo}</span>
+                      Koltuk No: <span className="text-kiremit-600">{p.seatNo}</span>
                     </span>
+
                     <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
                       p.gender === 'male' ? 'bg-blue-100 text-blue-800' : 'bg-pink-100 text-pink-800'
                     }`}>
@@ -428,7 +545,7 @@ export default function TripDetailPage() {
               <Button
                 onClick={onCompletePassengers}
                 disabled={busy}
-                className="px-8 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md"
+                className="px-8 py-3 rounded-2xl bg-kiremit-600 hover:bg-kiremit-700 text-white font-bold shadow-md"
               >
                 {busy ? 'Rezervasyon Oluşturuluyor...' : 'Ödeme Bilgilerine Geç'}
               </Button>
@@ -436,19 +553,28 @@ export default function TripDetailPage() {
                 variant="outline"
                 onClick={onCancel}
                 disabled={busy}
-                className="px-6 py-3 rounded-2xl border-gray-300 text-gray-500 hover:bg-gray-50 font-bold"
+                className="px-6 py-3 rounded-2xl border-stone-200 text-stone-500 hover:bg-stone-50 font-bold"
               >
                 Koltuk Seçimine Dön
               </Button>
             </div>
-          </div>
-        )}
 
-        {/* ADIM 3: Ödeme */}
-        {trip && step === 3 && bookingId && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            </motion.div>
+          )}
+
+          {/* ADIM 3: Ödeme */}
+          {trip && step === 3 && bookingId && (
+            <motion.div
+              key="step-3"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ ...shakeAnimation, opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.3 }}
+              className="grid grid-cols-1 md:grid-cols-3 gap-8"
+            >
             {/* Visual Credit Card Input Form */}
-            <div className="md:col-span-2 bg-white rounded-3xl border border-gray-100 shadow-sm p-6 space-y-6">
+            <div className="md:col-span-2 bg-white rounded-3xl border border-stone-100 shadow-card p-6 space-y-6">
+
               <h2 className="font-bold text-slate-800 text-lg border-b border-gray-50 pb-3">Kredi / Banka Kartı ile Ödeme</h2>
               
               <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-2xl text-xs font-semibold flex items-center gap-2.5">
@@ -465,13 +591,23 @@ export default function TripDetailPage() {
                   value={cardHolder}
                   onChange={(e) => setCardHolder(e.target.value)}
                 />
-                <Input
-                  label="Kart Numarası"
-                  placeholder="0000 0000 0000 0000"
-                  maxLength={19}
-                  value={cardNumber}
-                  onChange={(e) => setCardNumber(e.target.value.replace(/\s?/g, '').replace(/(\d{4})/g, '$1 ').trim())}
-                />
+                <div className="relative">
+                  <Input
+                    label="Kart Numarası"
+                    placeholder="0000 0000 0000 0000"
+                    maxLength={19}
+                    value={cardNumber}
+                    onChange={(e) => setCardNumber(e.target.value.replace(/\s?/g, '').replace(/(\d{4})/g, '$1 ').trim())}
+                  />
+                  <div className="absolute right-3 bottom-2 flex items-center h-[38px]">
+                    {cardNumber.startsWith('4') && (
+                      <span className="text-[10px] font-extrabold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 shadow-sm uppercase tracking-wider">VISA</span>
+                    )}
+                    {cardNumber.startsWith('5') && (
+                      <span className="text-[10px] font-extrabold text-kiremit-700 bg-kiremit-50 px-2.5 py-1 rounded-lg border border-kiremit-200 shadow-sm uppercase tracking-wider">MasterCard</span>
+                    )}
+                  </div>
+                </div>
                 <div className="grid grid-cols-2 gap-4">
                   <Input
                     label="Son Kullanma Tarihi"
@@ -494,7 +630,7 @@ export default function TripDetailPage() {
                 <Button
                   onClick={onPay}
                   disabled={paymentLoading}
-                  className="px-8 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md flex items-center gap-2"
+                  className="px-8 py-3 rounded-2xl bg-kiremit-600 hover:bg-kiremit-700 text-white font-bold shadow-md flex items-center gap-2"
                 >
                   {paymentLoading ? (
                     <>
@@ -512,17 +648,21 @@ export default function TripDetailPage() {
                   variant="outline"
                   onClick={onCancel}
                   disabled={paymentLoading}
-                  className="px-6 py-3 rounded-2xl border-gray-300 text-gray-500 hover:bg-gray-50 font-bold"
+                  className="px-6 py-3 rounded-2xl border-stone-200 text-stone-500 hover:bg-stone-50 font-bold"
                 >
                   İptal Et
                 </Button>
               </div>
+
             </div>
 
             {/* Price Info Sidebar */}
-            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 h-fit space-y-4">
-              <h3 className="font-bold text-slate-800 border-b border-gray-50 pb-2">Rezervasyon Özeti</h3>
-              <div className="text-xs text-gray-400 font-semibold space-y-2">
+            <div className="bg-white rounded-3xl border border-stone-100 shadow-card p-6 h-fit space-y-4 relative overflow-hidden">
+              <div className="absolute -bottom-2 -right-2 text-stone-100/50 w-16 h-16 pointer-events-none">
+                <SeljukStar className="w-full h-full" />
+              </div>
+              <h3 className="font-bold text-slate-800 border-b border-gray-50 pb-2 relative z-10">Rezervasyon Özeti</h3>
+              <div className="text-xs text-gray-400 font-semibold space-y-2 relative z-10">
                 <div className="flex justify-between">
                   <span>PNR Kodu</span>
                   <span className="text-slate-800 font-bold">{pnr}</span>
@@ -536,33 +676,45 @@ export default function TripDetailPage() {
                   <span className="text-slate-800 font-bold">{passengers.map(p => p.seatNo).join(', ')}</span>
                 </div>
               </div>
-              <div className="border-t border-gray-50 pt-3 flex justify-between text-sm">
+              <div className="border-t border-gray-50 pt-3 flex justify-between text-sm relative z-10">
                 <span className="text-gray-500 font-bold">Toplam Ödeme</span>
-                <span className="font-black text-brand-600 text-lg">
+                <span className="font-black text-kiremit-700 text-lg">
                   {(Number(trip.basePrice) * passengers.length).toFixed(2)} ₺
                 </span>
               </div>
             </div>
-          </div>
-        )}
 
-        {/* ADIM 4: Başarılı Bilet Onayı */}
-        {step === 4 && pnr && passengers.length > 0 && (
-          <div className="bg-white rounded-3xl border border-emerald-100 shadow-xl p-8 max-w-xl mx-auto text-center space-y-6">
-            <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-500 mx-auto border border-emerald-100">
+            </motion.div>
+          )}
+
+          {/* ADIM 4: Başarılı Bilet Onayı */}
+          {step === 4 && pnr && passengers.length > 0 && (
+            <motion.div
+              key="step-4"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.4 }}
+              className="bg-white rounded-3xl border border-emerald-100 shadow-xl p-8 max-w-xl mx-auto text-center space-y-6 relative overflow-hidden"
+            >
+            <div className="absolute -bottom-2 -right-2 text-stone-100/30 w-24 h-24 pointer-events-none">
+              <SeljukStar className="w-full h-full" />
+            </div>
+            <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-500 mx-auto border border-emerald-100 relative z-10">
               <Check className="w-8 h-8" strokeWidth={3} />
             </div>
             
-            <div>
+            <div className="relative z-10">
               <h2 className="text-2xl font-black text-slate-800">Biletiniz Başarıyla Kesildi!</h2>
               <p className="text-slate-400 text-sm font-semibold mt-1">İyi yolculuklar dileriz. Bilet detayları aşağıdadır.</p>
             </div>
 
-            <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100 space-y-3 text-left">
+            <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100 space-y-3 text-left relative z-10">
               <div className="flex justify-between border-b border-gray-100 pb-2 text-sm font-bold text-slate-800">
                 <span>PNR KODU:</span>
-                <span className="text-brand-600 tracking-widest text-lg font-black">{pnr}</span>
+                <span className="text-kiremit-700 tracking-widest text-lg font-black">{pnr}</span>
               </div>
+
               <div className="text-xs text-gray-500 font-semibold space-y-1.5">
                 {trip && (
                   <p>Sefer: <span className="text-slate-800 font-bold">{trip.route.originCity.name} → {trip.route.destCity.name}</span></p>
@@ -593,8 +745,9 @@ export default function TripDetailPage() {
             </div>
             
             <p className="text-[11px] text-gray-400 font-medium">Biletinizi PNR kodunuz ve soyadınız ile her zaman "Bilet Sorgula" sayfasından sorgulayabilir, indirebilir veya seyahate 6 saat kalana kadar iptal edebilirsiniz.</p>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
       <SiteFooter />
     </div>

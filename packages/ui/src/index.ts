@@ -5,3 +5,4 @@ export * from './DatePicker';
 export * from './CityAutocomplete';
 export * from './CountdownTimer';
 export * from './Stepper';
+export * from './Skeleton';

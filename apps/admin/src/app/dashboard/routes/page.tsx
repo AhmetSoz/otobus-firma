@@ -5,6 +5,7 @@ import { Button, Input } from '@otobus/ui';
 import { ApiError, type City, type RouteSummary, type Terminal } from '@otobus/api-client';
 import { api } from '../../../lib/api';
 import { Banner, Card, Field, Select } from '../_components';
+import { Route } from 'lucide-react';
 
 export default function RoutesPage() {
   const [routes, setRoutes] = React.useState<RouteSummary[]>([]);
@@ -62,8 +63,11 @@ export default function RoutesPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-xl font-bold text-gray-900">Hatlar</h1>
+    <div className="space-y-8 animate-fade-in font-sans">
+      <div>
+        <h1 className="font-display font-black text-2xl text-slate-800 tracking-tight">Hat Yönetimi</h1>
+        <p className="text-xs text-slate-400 font-semibold mt-1 uppercase tracking-wider">Seyahat Güzergahları ve Süre Tanımları</p>
+      </div>
       {msg && <Banner kind="ok">{msg}</Banner>}
       {err && <Banner kind="err">{err}</Banner>}
 
@@ -104,13 +108,27 @@ export default function RoutesPage() {
       </Card>
 
       <Card title="Mevcut Hatlar">
-        <div className="flex flex-col gap-2">
-          {routes.length === 0 && <span className="text-gray-400 text-sm">Hat yok</span>}
-          {routes.map((r) => (
-            <div key={r.id} className="text-sm text-gray-700 border-b border-gray-100 pb-2">
-              {r.name} {r.active ? '' : '(pasif)'}
-            </div>
-          ))}
+        <div className="divide-y divide-slate-100">
+          {routes.length === 0 ? (
+            <div className="py-4 text-center text-slate-400 text-sm font-semibold">Kayıtlı hat bulunamadı.</div>
+          ) : (
+            routes.map((r) => (
+              <div key={r.id} className="py-3 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-500">
+                    <Route className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-sm font-bold text-slate-700">{r.name}</span>
+                    <span className="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">Aktif Güzergah</span>
+                  </div>
+                </div>
+                {!r.active && (
+                  <span className="px-2.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-500 text-[10px] font-bold uppercase tracking-wider">PASİF</span>
+                )}
+              </div>
+            ))
+          )}
         </div>
       </Card>
     </div>

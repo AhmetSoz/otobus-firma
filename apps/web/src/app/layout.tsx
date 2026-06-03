@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
+import NextTopLoader from 'nextjs-toploader';
 import { CookieBanner } from './CookieBanner';
 
 const inter = Inter({
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="tr" className={`${inter.variable} ${jakarta.variable}`}>
       <body className="antialiased min-h-screen bg-white text-slate-900 font-sans">
+        <NextTopLoader color="#0b5fff" height={3} showSpinner={false} shadow="0 0 10px #0b5fff,0 0 5px #0b5fff" />
         {children}
         <CookieBanner />
       </body>

@@ -12,6 +12,7 @@ import {
 import { Button, Input } from '@otobus/ui';
 import { ApiError, type City, type Terminal } from '@otobus/api-client';
 import { api } from '../../../lib/api';
+import { Card, Banner } from '../_components';
 
 export default function CatalogPage() {
   const [cities, setCities] = React.useState<City[]>([]);
@@ -62,8 +63,11 @@ export default function CatalogPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-xl font-bold text-gray-900">Katalog</h1>
+    <div className="space-y-8 animate-fade-in font-sans">
+      <div>
+        <h1 className="font-display font-black text-2xl text-slate-800 tracking-tight">Katalog Yönetimi</h1>
+        <p className="text-xs text-slate-400 font-semibold mt-1 uppercase tracking-wider">Şehirler ve Otogarlar / Terminaller</p>
+      </div>
       {msg && <Banner kind="ok">{msg}</Banner>}
       {err && <Banner kind="err">{err}</Banner>}
 
@@ -113,28 +117,21 @@ export default function CatalogPage() {
   );
 }
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-4">
-      <h2 className="text-base font-bold text-gray-900">{title}</h2>
-      {children}
-    </section>
-  );
-}
 function Chips({ items, empty }: { items: string[]; empty: string }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2.5 pt-2">
       {items.length === 0 ? (
-        <span className="text-gray-400 text-sm">{empty}</span>
+        <span className="text-slate-400 text-xs font-semibold">{empty}</span>
       ) : (
         items.map((t, i) => (
-          <span key={i} className="bg-gray-100 text-gray-700 text-sm px-3 py-1 rounded-full">{t}</span>
+          <span 
+            key={i} 
+            className="bg-slate-50 border border-slate-100/80 text-slate-600 text-xs font-semibold px-3 py-1.5 rounded-xl hover:bg-slate-100 hover:text-slate-700 transition-colors shadow-sm animate-fade-in"
+          >
+            {t}
+          </span>
         ))
       )}
     </div>
   );
-}
-function Banner({ kind, children }: { kind: 'ok' | 'err'; children: React.ReactNode }) {
-  const cls = kind === 'ok' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700';
-  return <div className={`border px-4 py-2 rounded text-sm ${cls}`}>{children}</div>;
 }

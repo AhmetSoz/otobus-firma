@@ -20,7 +20,7 @@ import {
   Star,
 } from 'lucide-react';
 import { tripSearchSchema, TripSearch } from '@otobus/validators';
-import { Button, CityAutocomplete, DatePicker } from '@otobus/ui';
+import { Button, CityAutocomplete, DatePicker, Skeleton } from '@otobus/ui';
 import { ApiError, type City, type TripSummary } from '@otobus/api-client';
 import { api } from '../lib/api';
 import { IMAGES } from '../lib/images';
@@ -37,10 +37,38 @@ function formatTrtTime(iso: string): string {
   });
 }
 
+function SeljukStar({ className = 'w-6 h-6' }: { className?: string }) {
+  return (
+    <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <rect x="5" y="5" width="14" height="14" rx="1" />
+      <rect x="5" y="5" width="14" height="14" rx="1" transform="rotate(45 12 12)" />
+      <circle cx="12" cy="12" r="3" className="fill-current opacity-15" />
+      <circle cx="12" cy="12" r="1" className="fill-current" />
+    </svg>
+  );
+}
+
+function AnatolianTilePattern() {
+  return (
+    <svg className="absolute inset-0 w-full h-full opacity-[0.025] pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="anatolian-tile" width="80" height="80" patternUnits="userSpaceOnUse">
+          <path d="M40 0 L80 40 L40 80 L0 40 Z" fill="none" stroke="currentColor" strokeWidth="1" />
+          <rect x="30" y="30" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1" transform="rotate(45 40 40)" />
+          <circle cx="40" cy="40" r="4" fill="currentColor" />
+          <path d="M0 0 L10 10 M80 0 L70 10 M0 80 L10 70 M80 80 L70 70" stroke="currentColor" strokeWidth="1" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#anatolian-tile)" />
+    </svg>
+  );
+}
+
 interface FaqItem {
   question: string;
   answer: string;
 }
+
 
 export default function HomePage() {
   const [cities, setCities] = React.useState<City[]>([]);
@@ -207,9 +235,9 @@ export default function HomePage() {
               <motion.div variants={stagger} initial="hidden" animate="show" className="max-w-2xl">
                 <motion.span
                   variants={fadeUp}
-                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-white text-xs font-bold uppercase tracking-wider border border-white/20 backdrop-blur"
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-kiremit-950/40 text-kiremit-100 text-xs font-bold uppercase tracking-wider border border-kiremit-500/30 backdrop-blur"
                 >
-                  <Award className="w-3.5 h-3.5 text-kiremit-300" />
+                  <Award className="w-3.5 h-3.5 text-kiremit-400" />
                   Anadolu’nun Köklü Otobüs Firması
                 </motion.span>
                 <motion.h1
@@ -218,7 +246,7 @@ export default function HomePage() {
                 >
                   Memleket Yolu,
                   <br />
-                  <span className="text-brand-300">Güvenli Bilet</span>
+                  <span className="text-kiremit-300">Güvenli Bilet</span>
                 </motion.h1>
                 <motion.p variants={fadeUp} className="text-lg text-slate-200 mt-5 max-w-xl font-medium">
                   Yıllara dayanan tecrübeyle; sefer arayın, koltuğunuzu seçin ve güvenle yolculayın.
@@ -230,9 +258,21 @@ export default function HomePage() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, ease: 'easeOut', delay: 0.25 }}
-                className="mt-10 bg-white rounded-3xl shadow-card ring-1 ring-black/5 p-6 md:p-7 max-w-5xl"
+                className="mt-10 bg-white rounded-3xl shadow-card border-2 border-kiremit-100/90 p-6 md:p-7 max-w-5xl relative overflow-hidden"
               >
-                <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 md:grid-cols-4 gap-5 items-end">
+                {/* Köşe Kilim Süslemeleri */}
+                <div className="absolute top-0 left-0 w-8 h-8 text-kiremit-600/15 pointer-events-none">
+                  <svg width="100%" height="100%" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M0 0 L32 0 M0 0 L0 32 M0 8 L24 8 M8 0 L8 24 M0 16 L16 16 M16 0 L16 16" />
+                  </svg>
+                </div>
+                <div className="absolute bottom-0 right-0 w-8 h-8 text-kiremit-600/15 pointer-events-none rotate-180">
+                  <svg width="100%" height="100%" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M0 0 L32 0 M0 0 L0 32 M0 8 L24 8 M8 0 L8 24 M0 16 L16 16 M16 0 L16 16" />
+                  </svg>
+                </div>
+
+                <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 md:grid-cols-4 gap-5 items-end relative z-10">
                   <Controller
                     name="from"
                     control={control}
@@ -293,7 +333,7 @@ export default function HomePage() {
                       <Button
                         type="submit"
                         disabled={loading}
-                        className="h-[42px] px-7 rounded-xl font-bold text-sm shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 min-w-[120px]"
+                        className="h-[42px] px-7 rounded-xl font-bold text-sm bg-kiremit-600 hover:bg-kiremit-700 text-white shadow-lg shadow-kiremit-600/25 flex items-center justify-center gap-2 min-w-[120px]"
                       >
                         {loading ? (
                           <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
@@ -310,7 +350,7 @@ export default function HomePage() {
                   </div>
                 </form>
                 {cities.length === 0 && (
-                  <div className="flex items-center gap-2 text-xs text-amber-700 mt-4 bg-amber-50 p-2.5 rounded-xl border border-amber-100 font-medium">
+                  <div className="flex items-center gap-2 text-xs text-amber-700 mt-4 bg-amber-50 p-2.5 rounded-xl border border-amber-100 font-medium relative z-10">
                     <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                     <span>Şehir verileri yükleniyor — API sunucusunun (Port 3001) açık olduğundan emin olun.</span>
                   </div>
@@ -320,7 +360,7 @@ export default function HomePage() {
           </div>
 
           {/* Güven şeridi */}
-          <div className="bg-white border-b border-slate-100">
+          <div className="bg-white border-b border-slate-100/80">
             <motion.div
               variants={stagger}
               initial="hidden"
@@ -330,7 +370,7 @@ export default function HomePage() {
             >
               {trustBadges.map((b) => (
                 <motion.div key={b.title} variants={fadeUp} className="flex items-center gap-3">
-                  <span className="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center flex-shrink-0">
+                  <span className="w-11 h-11 rounded-xl bg-kiremit-50 text-kiremit-700 flex items-center justify-center flex-shrink-0 border border-kiremit-100/50 shadow-sm">
                     <b.icon className="w-5 h-5" />
                   </span>
                   <div>
@@ -343,9 +383,66 @@ export default function HomePage() {
           </div>
         </section>
 
+
         {/* SONUÇLAR */}
         <div ref={resultsRef}>
-          {(results || error) && (
+          {loading && (
+            <section className="max-w-6xl mx-auto py-12 px-4 scroll-mt-20">
+              <div className="flex items-center justify-between mb-6">
+                <Skeleton className="h-8 w-48 bg-slate-200" />
+                <Skeleton className="h-6 w-24 rounded-full bg-slate-200" />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                {/* Filtreler Skeleton */}
+                <div className="bg-white rounded-3xl ring-1 ring-slate-100 p-6 shadow-soft h-fit space-y-6">
+                  <div className="flex items-center justify-between border-b border-slate-50 pb-3">
+                    <Skeleton className="h-5 w-16 bg-slate-200" />
+                    <Skeleton className="h-4 w-12 bg-slate-200" />
+                  </div>
+                  <div className="space-y-3">
+                    <Skeleton className="h-3 w-20 bg-slate-200" />
+                    <Skeleton className="h-4 w-full bg-slate-200" />
+                    <Skeleton className="h-4 w-5/6 bg-slate-200" />
+                    <Skeleton className="h-4 w-4/5 bg-slate-200" />
+                  </div>
+                  <div className="space-y-3">
+                    <Skeleton className="h-3 w-20 bg-slate-200" />
+                    <Skeleton className="h-4 w-full bg-slate-200" />
+                    <Skeleton className="h-4 w-5/6 bg-slate-200" />
+                  </div>
+                </div>
+                {/* Liste Skeleton */}
+                <div className="md:col-span-3 flex flex-col gap-4">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="bg-white ring-1 ring-slate-100 rounded-2xl p-6 shadow-soft flex flex-col md:flex-row justify-between items-center gap-6">
+                      <div className="flex flex-col gap-2 w-full md:w-auto">
+                        <div className="flex items-center gap-2">
+                          <Skeleton className="h-5 w-20 bg-slate-200" />
+                          <Skeleton className="h-4 w-28 bg-slate-200" />
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Skeleton className="h-8 w-16 bg-slate-200" />
+                          <div className="flex flex-col gap-1">
+                            <Skeleton className="h-4 w-36 bg-slate-200" />
+                            <Skeleton className="h-3 w-24 bg-slate-200" />
+                          </div>
+                        </div>
+                        <Skeleton className="h-5 w-24 bg-slate-200" />
+                      </div>
+                      <div className="flex items-center gap-6 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 pt-4 md:pt-0 border-slate-50">
+                        <div className="flex flex-col items-end">
+                          <Skeleton className="h-3 w-12 mb-1 bg-slate-200" />
+                          <Skeleton className="h-8 w-20 bg-slate-200" />
+                        </div>
+                        <Skeleton className="h-10 w-28 rounded-xl bg-slate-200" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+          {!loading && (results || error) && (
             <section className="max-w-6xl mx-auto py-12 px-4 scroll-mt-20">
               {error && (
                 <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3.5 rounded-xl text-sm mb-8 flex items-center gap-2.5 font-medium max-w-4xl mx-auto">
@@ -521,8 +618,14 @@ export default function HomePage() {
             className="text-center mb-10"
           >
             <h2 className="font-display text-3xl font-extrabold text-slate-900 mb-2">Popüler Destinasyonlar</h2>
+            <div className="flex items-center justify-center gap-3 mt-3.5 mb-2">
+              <span className="h-[1.5px] w-8 bg-kiremit-200" />
+              <SeljukStar className="w-5 h-5 text-kiremit-600" />
+              <span className="h-[1.5px] w-8 bg-kiremit-200" />
+            </div>
             <p className="text-slate-500 font-medium">Anadolu’nun gözde şehirlerine konforlu seferler.</p>
           </motion.div>
+
 
           <motion.div
             variants={stagger}
@@ -561,8 +664,9 @@ export default function HomePage() {
         <KilimDivider />
 
         {/* NEDEN BİZ */}
-        <section className="bg-slate-50 py-16 px-4">
-          <div className="max-w-6xl mx-auto">
+        <section className="bg-stone-50/70 border-y border-stone-200/50 py-16 px-4 relative overflow-hidden">
+          <AnatolianTilePattern />
+          <div className="max-w-6xl mx-auto relative z-10">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -571,6 +675,11 @@ export default function HomePage() {
               className="text-center mb-12"
             >
               <h2 className="font-display text-3xl font-extrabold text-slate-900 mb-2">Neden Anadolu Seyahat?</h2>
+              <div className="flex items-center justify-center gap-3 mt-3.5 mb-2.5">
+                <span className="h-[1.5px] w-8 bg-kiremit-200" />
+                <SeljukStar className="w-5 h-5 text-kiremit-600" />
+                <span className="h-[1.5px] w-8 bg-kiremit-200" />
+              </div>
               <p className="text-slate-500 font-medium max-w-lg mx-auto">
                 Yıllara dayanan tecrübeyi modern teknolojiyle buluşturuyoruz.
               </p>
@@ -586,9 +695,9 @@ export default function HomePage() {
                 <motion.div
                   key={f.title}
                   variants={fadeUp}
-                  className="bg-white rounded-2xl p-6 ring-1 ring-slate-100 shadow-soft"
+                  className="bg-white rounded-2xl p-6 border-t-4 border-kiremit-600 shadow-soft relative overflow-hidden"
                 >
-                  <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-700 text-white flex items-center justify-center shadow-soft">
+                  <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-kiremit-600 to-kiremit-800 text-white flex items-center justify-center shadow-soft">
                     <f.icon className="w-6 h-6" />
                   </span>
                   <h3 className="font-bold text-slate-800 mt-4 mb-1.5">{f.title}</h3>
@@ -599,17 +708,23 @@ export default function HomePage() {
           </div>
         </section>
 
+
         {/* YORUMLAR */}
         <section className="max-w-6xl mx-auto py-16 px-4">
-          <motion.h2
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={viewportOnce}
             transition={{ duration: 0.5 }}
-            className="font-display text-3xl font-extrabold text-slate-900 text-center mb-10"
+            className="text-center mb-10"
           >
-            Yolcularımız Ne Diyor?
-          </motion.h2>
+            <h2 className="font-display text-3xl font-extrabold text-slate-900 text-center">Yolcularımız Ne Diyor?</h2>
+            <div className="flex items-center justify-center gap-3 mt-3.5">
+              <span className="h-[1.5px] w-8 bg-kiremit-200" />
+              <SeljukStar className="w-5 h-5 text-kiremit-600" />
+              <span className="h-[1.5px] w-8 bg-kiremit-200" />
+            </div>
+          </motion.div>
           <motion.div
             variants={stagger}
             initial="hidden"
@@ -618,15 +733,18 @@ export default function HomePage() {
             className="grid grid-cols-1 md:grid-cols-3 gap-5"
           >
             {testimonials.map((t) => (
-              <motion.div key={t.name} variants={fadeUp} className="bg-white rounded-2xl p-6 ring-1 ring-slate-100 shadow-soft">
-                <div className="flex gap-0.5 text-amber-400 mb-3">
+              <motion.div key={t.name} variants={fadeUp} className="bg-white rounded-2xl p-6 border border-stone-100 shadow-soft relative overflow-hidden">
+                <div className="absolute -bottom-2 -right-2 text-stone-100/60 w-16 h-16 pointer-events-none">
+                  <SeljukStar className="w-full h-full" />
+                </div>
+                <div className="flex gap-0.5 text-amber-400 mb-3 relative z-10">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star key={i} className="w-4 h-4 fill-amber-400" />
                   ))}
                 </div>
-                <p className="text-sm text-slate-600 leading-relaxed font-medium">“{t.text}”</p>
-                <div className="mt-4 flex items-center gap-3">
-                  <span className="w-9 h-9 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-sm font-bold">
+                <p className="text-sm text-slate-600 leading-relaxed font-medium relative z-10">“{t.text}”</p>
+                <div className="mt-4 flex items-center gap-3 relative z-10">
+                  <span className="w-9 h-9 rounded-full bg-kiremit-50 text-kiremit-700 border border-kiremit-100/60 flex items-center justify-center text-sm font-bold">
                     {t.name.charAt(0)}
                   </span>
                   <div>
@@ -639,22 +757,29 @@ export default function HomePage() {
           </motion.div>
         </section>
 
+
         {/* SSS */}
-        <section className="bg-slate-50 py-16 px-4 border-t border-slate-100">
-          <div className="max-w-3xl mx-auto">
-            <h2 className="font-display text-3xl font-extrabold text-slate-900 text-center mb-10">Sıkça Sorulan Sorular</h2>
+        <section className="bg-stone-50/70 border-t border-stone-200/50 py-16 px-4 relative overflow-hidden">
+          <AnatolianTilePattern />
+          <div className="max-w-3xl mx-auto relative z-10">
+            <h2 className="font-display text-3xl font-extrabold text-slate-900 text-center">Sıkça Sorulan Sorular</h2>
+            <div className="flex items-center justify-center gap-3 mt-3.5 mb-10">
+              <span className="h-[1.5px] w-8 bg-kiremit-200" />
+              <SeljukStar className="w-5 h-5 text-kiremit-600" />
+              <span className="h-[1.5px] w-8 bg-kiremit-200" />
+            </div>
             <div className="space-y-3">
               {faqItems.map((item, idx) => {
                 const isOpen = openFaqIdx === idx;
                 return (
-                  <div key={idx} className="bg-white ring-1 ring-slate-100 rounded-2xl overflow-hidden shadow-soft">
+                  <div key={idx} className="bg-white border border-stone-100 rounded-2xl overflow-hidden shadow-soft">
                     <button
                       type="button"
                       onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                      className="w-full flex justify-between items-center p-5 text-left font-bold text-slate-800 hover:text-brand-600 transition-colors"
+                      className="w-full flex justify-between items-center p-5 text-left font-bold text-slate-800 hover:text-kiremit-600 transition-colors"
                     >
                       <span>{item.question}</span>
-                      <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.25 }} className="flex-shrink-0 ml-3 text-brand-500">
+                      <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.25 }} className="flex-shrink-0 ml-3 text-kiremit-600">
                         <ChevronDown className="w-5 h-5" />
                       </motion.span>
                     </button>
@@ -677,6 +802,7 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
       </main>
 
       <SiteFooter />

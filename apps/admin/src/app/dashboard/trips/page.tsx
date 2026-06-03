@@ -50,8 +50,11 @@ export default function TripsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-xl font-bold text-gray-900">Seferler</h1>
+    <div className="space-y-8 animate-fade-in font-sans">
+      <div>
+        <h1 className="font-display font-black text-2xl text-slate-800 tracking-tight">Sefer Yönetimi</h1>
+        <p className="text-xs text-slate-400 font-semibold mt-1 uppercase tracking-wider">Aktif Sefer Planlama ve Envanter Oluşturma</p>
+      </div>
       {msg && <Banner kind="ok">{msg}</Banner>}
       {err && <Banner kind="err">{err}</Banner>}
 
