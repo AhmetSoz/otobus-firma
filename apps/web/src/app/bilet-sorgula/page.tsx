@@ -21,33 +21,8 @@ import { ApiError, type TicketResult } from '@otobus/api-client';
 import { api } from '../../lib/api';
 import { SiteHeader } from '../../components/SiteHeader';
 import { SiteFooter } from '../../components/SiteFooter';
-
-function SeljukStar({ className = 'w-6 h-6' }: { className?: string }) {
-  return (
-    <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <rect x="5" y="5" width="14" height="14" rx="1" />
-      <rect x="5" y="5" width="14" height="14" rx="1" transform="rotate(45 12 12)" />
-      <circle cx="12" cy="12" r="3" className="fill-current opacity-15" />
-      <circle cx="12" cy="12" r="1" className="fill-current" />
-    </svg>
-  );
-}
-
-function AnatolianTilePattern() {
-  return (
-    <svg className="absolute inset-0 w-full h-full opacity-[0.025] pointer-events-none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <pattern id="anatolian-tile" width="80" height="80" patternUnits="userSpaceOnUse">
-          <path d="M40 0 L80 40 L40 80 L0 40 Z" fill="none" stroke="currentColor" strokeWidth="1" />
-          <rect x="30" y="30" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1" transform="rotate(45 40 40)" />
-          <circle cx="40" cy="40" r="4" fill="currentColor" />
-          <path d="M0 0 L10 10 M80 0 L70 10 M0 80 L10 70 M80 80 L70 70" stroke="currentColor" strokeWidth="1" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#anatolian-tile)" />
-    </svg>
-  );
-}
+import { SeljukStar } from '../../components/SeljukStar';
+import { AnatolianTilePattern } from '../../components/AnatolianTilePattern';
 
 function formatTrt(iso: string): string {
 
@@ -63,7 +38,7 @@ function formatTrt(iso: string): string {
 
 const containerVariants = {
   hidden: { opacity: 0, y: 15 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } }
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' as const } }
 };
 
 export default function TicketQueryPage() {
@@ -74,9 +49,13 @@ export default function TicketQueryPage() {
   const [error, setError] = React.useState<string | null>(null);
   const [successMsg, setSuccessMsg] = React.useState<string | null>(null);
   const [cancelLoading, setCancelLoading] = React.useState(false);
+  const [origin, setOrigin] = React.useState('http://localhost:3000');
 
   // Parse URL query params (for redirect scan QR)
   React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setOrigin(window.location.origin);
+    }
     const params = new URLSearchParams(window.location.search);
     const queryPnr = params.get('pnr');
     const queryLastName = params.get('lastName');
@@ -196,7 +175,7 @@ export default function TicketQueryPage() {
                 label="Yolcu Soyadı"
                 placeholder="Soyadınızı girin"
                 value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
+                onChange={(e) => setLastName(e.target.value.toLocaleUpperCase('tr-TR'))}
               />
               <Button
                 type="submit"
@@ -370,7 +349,7 @@ export default function TicketQueryPage() {
                         <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider mb-2.5">BİLET DOĞRULAMA</span>
                         <div className="w-32 h-32 bg-white p-2 rounded-xl border border-slate-200 shadow-sm flex items-center justify-center relative">
                           <Image 
-                            src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(`http://localhost:3000/bilet-sorgula?pnr=${ticket.pnr}&lastName=${encodeURIComponent(lastName)}`)}`} 
+                            src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(`${origin}/bilet-sorgula?pnr=${ticket.pnr}&lastName=${encodeURIComponent(lastName)}`)}`} 
                             alt="Bilet QR Kod"
                             width={112}
                             height={112}
@@ -393,7 +372,7 @@ export default function TicketQueryPage() {
                   <div className="bg-white rounded-3xl border border-stone-100 shadow-soft p-6 space-y-4">
                     {ticket.status === 'TICKETED' && (
                       <a
-                        href={`http://localhost:3001/v1/tickets/${ticket.pnr}/pdf?lastName=${encodeURIComponent(lastName)}`}
+                        href={`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'}/v1/tickets/${ticket.pnr}/pdf?lastName=${encodeURIComponent(lastName)}`}
                         target="_blank"
                         className="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 text-sm flex items-center justify-center gap-2"
                       >

@@ -77,10 +77,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="max-w-6xl mx-auto px-4 py-3.5 flex justify-between items-center">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 bg-brand-600 rounded-xl flex items-center justify-center text-white font-extrabold shadow-md shadow-brand-600/10">
-              A
+              O
             </div>
             <div>
-              <span className="font-display font-black text-slate-800 tracking-tight text-sm block">ANADOLU SEYAHAT</span>
+              <span className="font-display font-black text-slate-800 tracking-tight text-sm block">OTOBÜS SEYAHAT</span>
               <span className="text-[10px] text-slate-400 font-extrabold tracking-wider uppercase block">Yönetici Paneli</span>
             </div>
           </div>

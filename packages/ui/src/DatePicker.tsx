@@ -30,7 +30,7 @@ export const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
     return (
       <div className="flex flex-col gap-1.5 w-full">
         {label && (
-          <label className="text-sm font-semibold text-gray-700 tracking-wide">
+          <label className="text-sm font-semibold text-slate-700 tracking-wide">
             {label}
           </label>
         )}
@@ -40,12 +40,12 @@ export const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
             type="date"
             min={today}
             max={maxDate}
-            className={`w-full px-4 py-2.5 rounded-xl border bg-white text-gray-800 text-sm shadow-sm transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 pr-10 ${
-              error ? 'border-red-400 focus:border-red-500 focus:ring-red-100' : 'border-gray-300'
+            className={`w-full px-4 py-2.5 rounded-xl border bg-white text-slate-800 text-sm shadow-sm transition-all duration-200 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 pr-10 ${
+              error ? 'border-red-400 focus:border-red-500 focus:ring-red-100' : 'border-slate-300'
             } ${className}`}
             {...props}
           />
-          <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+          <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
             <svg
               className="w-5 h-5"
               fill="none"

@@ -55,13 +55,13 @@ export const CityAutocomplete: React.FC<CityAutocompleteProps> = ({
       .replace(/ç/g, 'c');
   };
 
-  // Filter cities by search term
+  // Filter cities by search term, sorted alphabetically (Turkish locale)
   const filteredCities = React.useMemo(() => {
-    if (!query || (selectedCity && selectedCity.name === query)) {
-      return cities;
-    }
-    const foldedQuery = foldTurkish(query);
-    return cities.filter((city) => foldTurkish(city.name).includes(foldedQuery));
+    const base =
+      !query || (selectedCity && selectedCity.name === query)
+        ? cities
+        : cities.filter((city) => foldTurkish(city.name).includes(foldTurkish(query)));
+    return [...base].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
   }, [cities, query, selectedCity]);
 
   // Handle outside click to close dropdown
@@ -77,13 +77,11 @@ export const CityAutocomplete: React.FC<CityAutocompleteProps> = ({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [selectedCity]);
 
+  const formatPlate = (code?: number | null) => (code ? String(code).padStart(2, '0') : null);
+
   return (
     <div ref={containerRef} className={`flex flex-col gap-1.5 w-full relative ${className}`}>
-      {label && (
-        <label className="text-sm font-semibold text-gray-700 tracking-wide">
-          {label}
-        </label>
-      )}
+      {label && <label className="text-sm font-semibold text-slate-700 tracking-wide">{label}</label>}
       <div className="relative">
         <input
           type="text"
@@ -94,25 +92,23 @@ export const CityAutocomplete: React.FC<CityAutocompleteProps> = ({
           }}
           onFocus={() => setIsOpen(true)}
           placeholder={placeholder}
-          className={`w-full px-4 py-2.5 rounded-xl border bg-white text-gray-800 text-sm shadow-sm transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 pr-10 ${
-            error ? 'border-red-400 focus:border-red-500 focus:ring-red-100' : 'border-gray-300'
+          className={`w-full px-4 py-2.5 rounded-xl border bg-white text-slate-800 text-sm shadow-sm transition-all duration-200 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 pr-10 ${
+            error ? 'border-red-400 focus:border-red-500 focus:ring-red-100' : 'border-slate-300'
           }`}
         />
-        <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
+        <div
+          className={`absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none transition-transform duration-200 ${
+            isOpen ? 'rotate-180' : ''
+          }`}
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
           </svg>
         </div>
       </div>
 
       {isOpen && (
-        <div className="absolute top-[calc(100%+4px)] left-0 right-0 z-50 max-h-60 overflow-y-auto bg-white rounded-xl border border-gray-100 shadow-xl py-1">
+        <div className="absolute top-[calc(100%+6px)] left-0 right-0 z-50 max-h-60 overflow-y-auto bg-white rounded-2xl border border-slate-100 shadow-2xl ring-1 ring-slate-900/5 py-1.5 origin-top animate-[dropdown_0.16s_cubic-bezier(0.22,1,0.36,1)]">
           {filteredCities.length > 0 ? (
             filteredCities.map((city) => (
               <button
@@ -123,20 +119,18 @@ export const CityAutocomplete: React.FC<CityAutocompleteProps> = ({
                   setQuery(city.name);
                   setIsOpen(false);
                 }}
-                className={`w-full text-left px-4 py-2 text-sm hover:bg-indigo-50 hover:text-indigo-600 transition-colors flex items-center justify-between ${
-                  city.id === value ? 'bg-indigo-50/50 text-indigo-600 font-semibold' : 'text-gray-700'
+                className={`w-full text-left px-4 py-2.5 text-sm hover:bg-brand-50 hover:text-brand-700 transition-colors flex items-center justify-between ${
+                  city.id === value ? 'bg-brand-50/60 text-brand-700 font-semibold' : 'text-slate-700'
                 }`}
               >
                 <span>{city.name}</span>
-                {city.plateCode && (
-                  <span className="text-xs text-gray-400 font-mono">({city.plateCode})</span>
+                {formatPlate(city.plateCode) && (
+                  <span className="text-xs text-slate-400 font-mono">{formatPlate(city.plateCode)}</span>
                 )}
               </button>
             ))
           ) : (
-            <div className="px-4 py-3 text-sm text-gray-400 text-center">
-              Sonuç bulunamadı
-            </div>
+            <div className="px-4 py-3 text-sm text-slate-400 text-center">Sonuç bulunamadı</div>
           )}
         </div>
       )}

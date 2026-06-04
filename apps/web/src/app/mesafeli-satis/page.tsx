@@ -11,7 +11,7 @@ export default function MesafeliSatisPage() {
         <section className="space-y-2.5">
           <h2 className="font-extrabold text-slate-800 text-base">1. Taraflar ve Sözleşmenin Konusu</h2>
           <p>
-            İşbu sözleşme, web sitesi üzerinden otobüs bileti satın alan kullanıcı ("Alıcı") ile bilet satış altyapısını işleten Anadolu Seyahat ("Satıcı") arasındaki hak ve yükümlülükleri düzenler. Alıcı, satın alma işlemini tamamlayarak bu sözleşmenin şartlarını kabul etmiş sayılır.
+            İşbu sözleşme, web sitesi üzerinden otobüs bileti satın alan kullanıcı ("Alıcı") ile bilet satış altyapısını işleten Otobüs Seyahat ("Satıcı") arasındaki hak ve yükümlülükleri düzenler. Alıcı, satın alma işlemini tamamlayarak bu sözleşmenin şartlarını kabul etmiş sayılır.
           </p>
         </section>
 

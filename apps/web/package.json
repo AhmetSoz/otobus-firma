@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "next dev --turbo -p 3000",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -11,20 +11,21 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
-    "framer-motion": "^11.11.0",
-    "lucide-react": "^0.456.0",
-    "nextjs-toploader": "^3.7.4",
     "@otobus/api-client": "workspace:*",
     "@otobus/types": "workspace:*",
     "@otobus/ui": "workspace:*",
     "@otobus/validators": "workspace:*",
+    "framer-motion": "^12.40.0",
+    "lucide-react": "^0.456.0",
     "next": "^15.1.0",
+    "nextjs-toploader": "^3.7.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.53.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@otobus/config": "workspace:*",
     "@types/node": "^22.5.5",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",

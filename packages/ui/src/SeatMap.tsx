@@ -47,14 +47,46 @@ export const SeatMap: React.FC<SeatMapProps> = ({
     seats.forEach((seat) => {
       // Adjust row/col index to 0-based
       const rIdx = seat.row - 1;
-      const cIdx = seat.col - 1;
+      let cIdx = seat.col - 1;
+
+      if (layoutType === 'L2P1') {
+        // Map database columns (1, 2, 3) to grid columns:
+        // col=3 -> cIdx=0 (single seat on the left)
+        // col=1 -> cIdx=2 (left seat of the double pair)
+        // col=2 -> cIdx=3 (right seat of the double pair)
+        // cIdx=1 is left as null (the aisle in the middle)
+        if (seat.col === 3) {
+          cIdx = 0;
+        } else if (seat.col === 1) {
+          cIdx = 2;
+        } else if (seat.col === 2) {
+          cIdx = 3;
+        }
+      } else if (layoutType === 'L2P2') {
+        // Map database columns (1, 2, 3, 4) to grid columns:
+        // col=1 -> cIdx=0
+        // col=2 -> cIdx=1
+        // col=3 -> cIdx=3
+        // col=4 -> cIdx=4
+        // cIdx=2 is left as null (the aisle in the middle)
+        if (seat.col === 1) {
+          cIdx = 0;
+        } else if (seat.col === 2) {
+          cIdx = 1;
+        } else if (seat.col === 3) {
+          cIdx = 3;
+        } else if (seat.col === 4) {
+          cIdx = 4;
+        }
+      }
+
       if (rIdx >= 0 && rIdx < maxRow && cIdx >= 0 && cIdx < colsCount) {
         grid[rIdx]![cIdx] = seat;
       }
     });
 
     return grid;
-  }, [seats, maxRow, colsCount]);
+  }, [seats, maxRow, colsCount, layoutType]);
 
   const getSeatColor = (seat: Seat) => {
     const isSelected = selectedSeats.includes(seat.seatNo);
@@ -85,38 +117,60 @@ export const SeatMap: React.FC<SeatMapProps> = ({
       <div className="relative w-full max-w-sm bg-white rounded-3xl border-4 border-gray-300 shadow-lg p-4 pt-16 pb-8 overflow-hidden">
         {/* Front Glass / Cockpit */}
         <div className="absolute top-0 left-0 right-0 h-10 bg-gradient-to-b from-gray-700 to-gray-800 flex items-center justify-between px-6 border-b-2 border-gray-900">
-          {/* Lights */}
-          <div className="w-4 h-1.5 bg-yellow-300 rounded-full animate-pulse"></div>
-          {/* Driver Steering wheel icon */}
-          <div className="text-gray-400">
-            <svg
-              className="w-6 h-6 animate-spin-slow"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-              />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-              />
-            </svg>
+          {/* Left Light & Steering Wheel for Driver on the Left */}
+          <div className="flex items-center gap-2">
+            <div className="w-3.5 h-1.5 bg-yellow-300 rounded-full animate-pulse"></div>
+            <div className="text-gray-400" title="Şoför Koltuğu">
+              <svg
+                className="w-5 h-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle cx="12" cy="12" r="9" strokeWidth={2} />
+                <circle cx="12" cy="12" r="2.5" strokeWidth={2} />
+                <path strokeLinecap="round" strokeWidth={2} d="M12 12V3M12 12l-7.79 4.5M12 12l7.79 4.5" />
+              </svg>
+            </div>
           </div>
-          <div className="w-4 h-1.5 bg-yellow-300 rounded-full animate-pulse"></div>
+          <span className="text-[10px] text-gray-500 font-bold tracking-widest">KOKPİT</span>
+          {/* Right Light */}
+          <div className="w-3.5 h-1.5 bg-yellow-300 rounded-full animate-pulse"></div>
+        </div>
+
+        {/* Doors on the right side */}
+        {/* Front Door */}
+        <div 
+          className="absolute right-0 top-[60px] w-2.5 h-12 bg-gray-200 border-l border-y border-gray-400 rounded-l shadow-inner z-20 flex flex-col justify-between py-1 px-[1.5px]"
+          title="Ön Kapı"
+        >
+          <div className="w-full h-3.5 bg-sky-100/80 rounded-sm border border-sky-300" />
+          <div className="w-full h-3.5 bg-sky-100/80 rounded-sm border border-sky-300" />
+        </div>
+        
+        {/* Middle Door */}
+        <div 
+          className="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-12 bg-gray-200 border-l border-y border-gray-400 rounded-l shadow-inner z-20 flex flex-col justify-between py-1 px-[1.5px]"
+          title="Orta Kapı"
+        >
+          <div className="w-full h-3.5 bg-sky-100/80 rounded-sm border border-sky-300" />
+          <div className="w-full h-3.5 bg-sky-100/80 rounded-sm border border-sky-300" />
+        </div>
+        
+        {/* Rear Door */}
+        <div 
+          className="absolute right-0 bottom-[40px] w-2.5 h-12 bg-gray-200 border-l border-y border-gray-400 rounded-l shadow-inner z-20 flex flex-col justify-between py-1 px-[1.5px]"
+          title="Arka Kapı"
+        >
+          <div className="w-full h-3.5 bg-sky-100/80 rounded-sm border border-sky-300" />
+          <div className="w-full h-3.5 bg-sky-100/80 rounded-sm border border-sky-300" />
         </div>
 
         {/* Dashboard Indicator */}
         <div className="w-full flex items-center justify-between text-xs text-gray-400 font-medium px-2 mb-4 border-b border-gray-100 pb-2">
-          <span>ÖN / FRONT</span>
           <span>ŞOFÖR</span>
+          <span>ÖN / FRONT</span>
         </div>
 
         {/* Grid Container */}

@@ -10,6 +10,8 @@ import { ApiError, type SeatCell, type TripDetail } from '@otobus/api-client';
 import { api } from '../../../lib/api';
 import { SiteHeader } from '../../../components/SiteHeader';
 import { SiteFooter } from '../../../components/SiteFooter';
+import { SeljukStar } from '../../../components/SeljukStar';
+import { AnatolianTilePattern } from '../../../components/AnatolianTilePattern';
 
 type Gender = 'male' | 'female';
 
@@ -35,33 +37,6 @@ function formatTrt(iso: string): string {
   });
 }
 
-function SeljukStar({ className = 'w-6 h-6' }: { className?: string }) {
-  return (
-    <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <rect x="5" y="5" width="14" height="14" rx="1" />
-      <rect x="5" y="5" width="14" height="14" rx="1" transform="rotate(45 12 12)" />
-      <circle cx="12" cy="12" r="3" className="fill-current opacity-15" />
-      <circle cx="12" cy="12" r="1" className="fill-current" />
-    </svg>
-  );
-}
-
-function AnatolianTilePattern() {
-  return (
-    <svg className="absolute inset-0 w-full h-full opacity-[0.025] pointer-events-none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <pattern id="anatolian-tile" width="80" height="80" patternUnits="userSpaceOnUse">
-          <path d="M40 0 L80 40 L40 80 L0 40 Z" fill="none" stroke="currentColor" strokeWidth="1" />
-          <rect x="30" y="30" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1" transform="rotate(45 40 40)" />
-          <circle cx="40" cy="40" r="4" fill="currentColor" />
-          <path d="M0 0 L10 10 M80 0 L70 10 M0 80 L10 70 M80 80 L70 70" stroke="currentColor" strokeWidth="1" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#anatolian-tile)" />
-    </svg>
-  );
-}
-
 
 // Cinsiyet kuralı (komşu kontrolü)
 function pairNeighbor(seats: SeatCell[], seatNo: string): SeatCell | null {
@@ -83,7 +58,14 @@ export default function TripDetailPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
 
-  const shouldReduceMotion = useReducedMotion();
+  const [mounted, setMounted] = React.useState(false);
+  const rawReduce = useReducedMotion();
+  const shouldReduceMotion = mounted ? !!rawReduce : false;
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const [shakeTrigger, setShakeTrigger] = React.useState(0);
 
   const shakeAnimation = React.useMemo(() => {
@@ -509,13 +491,13 @@ export default function TripDetailPage() {
                       label="Yolcu Adı"
                       placeholder="Ad"
                       value={p.firstName}
-                      onChange={(e) => updatePax(setPassengers, i, 'firstName', e.target.value)}
+                      onChange={(e) => updatePax(setPassengers, i, 'firstName', e.target.value.toLocaleUpperCase('tr-TR'))}
                     />
                     <Input
                       label="Yolcu Soyadı"
                       placeholder="Soyad"
                       value={p.lastName}
-                      onChange={(e) => updatePax(setPassengers, i, 'lastName', e.target.value)}
+                      onChange={(e) => updatePax(setPassengers, i, 'lastName', e.target.value.toLocaleUpperCase('tr-TR'))}
                     />
                     <Input
                       label="TC Kimlik No (TCKN)"
@@ -729,7 +711,7 @@ export default function TripDetailPage() {
 
             <div className="flex flex-col gap-3">
               <a
-                href={`http://localhost:3001/tickets/${pnr}/pdf?lastName=${encodeURIComponent(passengers[0]!.lastName)}`}
+                href={`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'}/v1/tickets/${pnr}/pdf?lastName=${encodeURIComponent(passengers[0]!.lastName)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-lg transition-transform hover:-translate-y-0.5 active:translate-y-0 text-sm flex items-center justify-center gap-2"

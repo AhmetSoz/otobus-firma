@@ -1,6 +1,6 @@
 # Online Otobüs Bileti Satış Platformu — Detaylı Uygulama Planı
 
-> Referans: https://www.aliosmanulusoy.com (Ali Osman Ulusoy — şehirlerarası otobüs firması, 1937)
+> Referans: köklü bir şehirlerarası otobüs firmasının online bilet platformu (benzer kapsam)
 > Hazırlanma tarihi: 01.06.2026
 > Bu dosya **ortak/paylaşılan** plandır: hem geliştiriciler hem de diğer AI araçları bu planı takip edebilir.
 
@@ -8,7 +8,7 @@
 
 ## 1. Bağlam (Neden / Ne / Hedef)
 
-Babanın patronu, aliosmanulusoy.com benzeri **uçtan uca online otobüs bileti satış platformu** istiyor: sefer arama, koltuk seçimi (cinsiyet kurallı), ödeme (iyzico), e-bilet, üyelik, bilet sorgulama/iptal, ofis/acente yönetimi ve tüm verinin bir veritabanında tutulması.
+Babanın patronu, köklü bir şehirlerarası otobüs firmasının sitesi benzeri **uçtan uca online otobüs bileti satış platformu** istiyor: sefer arama, koltuk seçimi (cinsiyet kurallı), ödeme (iyzico), e-bilet, üyelik, bilet sorgulama/iptal, ofis/acente yönetimi ve tüm verinin bir veritabanında tutulması.
 
 **Kararlaştırılan kapsam:**
 - Rezervasyon motoru dahil **her şey sıfırdan** kurulacak (koltuk envanteri, sefer/hat yönetimi, fiyatlandırma, ofis/acente). Tam kontrol, en profesyonel yol.

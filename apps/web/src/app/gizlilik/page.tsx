@@ -11,7 +11,7 @@ export default function GizlilikPage() {
         <section className="space-y-2.5">
           <h2 className="font-extrabold text-slate-800 text-base">1. Gizlilik İlkelerimiz</h2>
           <p>
-            Anadolu Seyahat olarak, üyelerimizin ve ziyaretçilerimizin kişisel gizlilik haklarına saygı duyuyoruz. Web sitemiz üzerinden girdiğiniz tüm bilgiler (kullanıcı bilgileri, yolcu detayları, iletişim numaraları), en yüksek güvenlik standartlarına sahip sunucularda şifrelenmiş olarak saklanır. Ödeme esnasında girilen kredi kartı bilgileri altyapımızda kesinlikle saklanmamakta ve doğrudan banka/ödeme kuruluşu (iyzico) sistemlerine iletilmektedir.
+            Otobüs Seyahat olarak, üyelerimizin ve ziyaretçilerimizin kişisel gizlilik haklarına saygı duyuyoruz. Web sitemiz üzerinden girdiğiniz tüm bilgiler (kullanıcı bilgileri, yolcu detayları, iletişim numaraları), en yüksek güvenlik standartlarına sahip sunucularda şifrelenmiş olarak saklanır. Ödeme esnasında girilen kredi kartı bilgileri altyapımızda kesinlikle saklanmamakta ve doğrudan banka/yetkili ödeme kuruluşu sistemlerine iletilmektedir.
           </p>
         </section>
 

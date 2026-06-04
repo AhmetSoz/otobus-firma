@@ -41,7 +41,7 @@ export class TicketingService {
     }
 
     const matches = booking.passengers.some(
-      (p) => p.lastName.toLowerCase() === lastName.toLowerCase(),
+      (p) => p.lastName.toLocaleLowerCase('tr-TR') === lastName.toLocaleLowerCase('tr-TR'),
     );
     if (!matches) {
       throw new BadRequestException('Rezervasyon bilgileri uyuşmuyor');
@@ -68,7 +68,8 @@ export class TicketingService {
     let qrBuffer: Buffer | null = null;
     try {
       const lastName = booking.passengers?.[0]?.lastName ?? '';
-      const qrUrl = `http://localhost:3000/bilet-sorgula?pnr=${booking.pnr}&lastName=${lastName}`;
+      const baseUrl = process.env.APP_BASE_URL || 'http://localhost:3000';
+      const qrUrl = `${baseUrl}/bilet-sorgula?pnr=${booking.pnr}&lastName=${encodeURIComponent(lastName)}`;
       qrBuffer = await QRCode.toBuffer(qrUrl, { margin: 1, width: 100 });
     } catch (err) {
       console.error('QR code generation failed', err);
@@ -80,59 +81,112 @@ export class TicketingService {
 
       doc.pipe(writeStream);
 
-      // Başlık & Logo
-      doc.fillColor('#1d4ed8').fontSize(24).text('OTOBÜS PLATFORMU', { align: 'center' });
-      doc.fillColor('#4b5563').fontSize(10).text('Ali Osman Ulusoy Standartlarında Konforlu Seyahat', { align: 'center' });
-      doc.moveDown(2);
+      // Register custom fonts supporting Turkish characters
+      let regularFontPath = path.join(__dirname, '..', '..', 'src', 'assets', 'fonts', 'Roboto-Regular.ttf');
+      let boldFontPath = path.join(__dirname, '..', '..', 'src', 'assets', 'fonts', 'Roboto-Bold.ttf');
 
-      // Çizgi çek
-      doc.moveTo(50, 110).lineTo(545, 110).stroke('#e5e7eb');
-      doc.moveDown(1.5);
+      if (!fs.existsSync(regularFontPath)) {
+        regularFontPath = path.join(process.cwd(), 'src', 'assets', 'fonts', 'Roboto-Regular.ttf');
+        boldFontPath = path.join(process.cwd(), 'src', 'assets', 'fonts', 'Roboto-Bold.ttf');
+      }
 
-      // PNR & Detay Başlığı
-      doc.fillColor('#1f2937').fontSize(16).text('E-BİLET DETAYI', { underline: true });
-      doc.moveDown(1);
+      doc.registerFont('Roboto', regularFontPath);
+      doc.registerFont('Roboto-Bold', boldFontPath);
 
-      doc.fontSize(12).fillColor('#374151');
-      doc.text(`PNR Kodu: ${booking.pnr}`, { bold: true } as any);
-      doc.text(`Kanal: ${booking.channel}`);
-      doc.text(`Tutar: ${booking.totalAmount} ${booking.currency}`);
-      doc.text(`Tarih: ${new Date(booking.createdAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })}`);
-      doc.moveDown(1.5);
+      // Start rendering with custom font
+      doc.font('Roboto');
 
+      // --- Premium Header Band ---
+      // Kiremit color: #c2410c
+      doc.rect(0, 0, 595, 100).fill('#c2410c');
+
+      // White header text
+      doc.fillColor('#ffffff').fontSize(24).font('Roboto-Bold').text('OTOBÜS SEYAHAT', 50, 30);
+      doc.fillColor('#fbe3d6').fontSize(10).font('Roboto').text('Konforlu ve Güvenli Şehirlerarası Seyahat', 50, 60);
+
+      // --- Right Column Cards: PNR & QR Code ---
+      // PNR Box (X=415, Y=130 to Y=210)
+      doc.roundedRect(415, 130, 130, 80, 8).stroke('#fbe3d6');
+      doc.fillColor('#9a3412').fontSize(9).font('Roboto-Bold').text('PNR KODU', 415, 140, { width: 130, align: 'center' });
+      doc.fillColor('#c2410c').fontSize(18).font('Roboto-Bold').text(booking.pnr, 415, 155, { width: 130, align: 'center' });
+      doc.fillColor('#451308').fontSize(9).font('Roboto').text('E-BİLET', 415, 185, { width: 130, align: 'center' });
+
+      // QR Code Box (X=415, Y=230 to Y=375)
+      if (qrBuffer) {
+        doc.roundedRect(415, 230, 130, 135, 8).stroke('#fbe3d6');
+        doc.image(qrBuffer, 430, 240, { width: 100 });
+        doc.fillColor('#7c2d12').fontSize(7.5).font('Roboto').text('Telefonunuzla okutarak', 415, 345, { width: 130, align: 'center' });
+        doc.text('biletinizi sorgulayabilirsiniz', 415, 355, { width: 130, align: 'center' });
+      }
+
+      // --- Left Column Cards: Ticket & Trip Details ---
+      // 1. Ticket Details Box (X=50, Y=130 to Y=250)
+      doc.fillColor('#1f2937').fontSize(14).font('Roboto-Bold').text('BİLET BİLGİLERİ', 50, 130);
+      doc.roundedRect(50, 150, 340, 95, 8).fill('#fdf3ee');
+
+      doc.fillColor('#7c2d12').fontSize(10).font('Roboto-Bold');
+      doc.text('Satış Kanalı: ', 65, 165, { continued: true }).font('Roboto').text(booking.channel);
+      doc.font('Roboto-Bold').text('Toplam Tutar: ', 65, 185, { continued: true }).font('Roboto').text(`${booking.totalAmount} ${booking.currency}`);
+      doc.font('Roboto-Bold').text('İşlem Tarihi: ', 65, 205, { continued: true }).font('Roboto').text(
+        new Date(booking.createdAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })
+      );
+
+      // 2. Trip Details Box (X=50, Y=265 to Y=375)
       const firstPassenger = booking.passengers[0];
       if (firstPassenger) {
         const trip = firstPassenger.trip;
-        doc.fontSize(14).fillColor('#1f2937').text('Sefer Bilgileri', { underline: true });
-        doc.moveDown(0.5);
-        doc.fontSize(11).fillColor('#374151');
-        doc.text(`Güzergah: ${trip.route.originCity.name} -> ${trip.route.destCity.name}`);
-        doc.text(`Kalkış Zamanı: ${new Date(trip.departureAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })} (TR saati)`);
-        doc.moveDown(1.5);
+        doc.fillColor('#1f2937').fontSize(14).font('Roboto-Bold').text('SEFER BİLGİLERİ', 50, 265);
+        doc.roundedRect(50, 285, 340, 90, 8).fill('#fdf3ee');
+
+        doc.fillColor('#7c2d12').fontSize(10).font('Roboto-Bold');
+        doc.text('Güzergah: ', 65, 300, { continued: true }).font('Roboto').text(`${trip.route.originCity.name} -> ${trip.route.destCity.name}`);
+        doc.font('Roboto-Bold').text('Kalkış Zamanı: ', 65, 320, { continued: true }).font('Roboto').text(
+          `${new Date(trip.departureAt).toLocaleString('tr-TR', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'Europe/Istanbul',
+          })} (TR Saati)`
+        );
       }
 
-      // Yolcular
-      doc.fontSize(14).fillColor('#1f2937').text('Yolcu & Koltuk Bilgileri', { underline: true });
-      doc.moveDown(0.5);
+      // --- Passenger & Seat Details Section (Y=395) ---
+      doc.fillColor('#1f2937').fontSize(14).font('Roboto-Bold').text('YOLCU & KOLTUK BİLGİLERİ', 50, 395);
 
+      let currentY = 415;
+      
+      // Table Header Row
+      doc.rect(50, currentY, 495, 25).fill('#c2410c');
+      doc.fillColor('#ffffff').fontSize(9).font('Roboto-Bold');
+      doc.text('Koltuk', 65, currentY + 8);
+      doc.text('Yolcu Adı Soyadı', 120, currentY + 8);
+      doc.text('T.C. Kimlik / Pasaport', 300, currentY + 8);
+      doc.text('Cinsiyet', 460, currentY + 8);
+      
+      currentY += 25;
+
+      // Table Data Rows
       for (const p of booking.passengers) {
-        doc.fontSize(11).fillColor('#374151');
-        doc.text(`Koltuk No: ${p.seatNo} | ${p.firstName} ${p.lastName} | TCKN: ${p.tckn || p.passportNo || 'Girilmemiş'} | Cinsiyet: ${p.gender}`);
-        doc.moveDown(0.5);
+        doc.rect(50, currentY, 495, 25).stroke('#fbe3d6');
+        doc.fillColor('#374151').fontSize(9).font('Roboto');
+        doc.text(p.seatNo.toString(), 65, currentY + 8);
+        doc.font('Roboto-Bold').text(`${p.firstName} ${p.lastName}`, 120, currentY + 8).font('Roboto');
+        doc.text(p.tckn || p.passportNo || 'Girilmemiş', 300, currentY + 8);
+        doc.text(p.gender === 'MALE' ? 'Bay' : 'Bayan', 460, currentY + 8);
+        currentY += 25;
       }
 
-      // QR Kod (yukarıda üretildi, senkron yerleştir)
-      if (qrBuffer) {
-        doc.image(qrBuffer, 445, 120, { width: 100 });
-      }
-
-      // Kurallar ve Açıklama
-      doc.moveDown(2);
-      doc.fontSize(10).fillColor('#9ca3af');
-      doc.text('Açıklamalar:', { bold: true } as any);
-      doc.text('1. Sefer kalkış saatine 6 saat veya daha az kala bilet iptali ve iadesi yapılamaz.');
-      doc.text('2. Lütfen kalkış saatinden 30 dakika önce otogarda hazır bulununuz.');
-      doc.text('3. Bu e-bilet yasal mevzuata uygun olarak düzenlenmiştir.');
+      // --- Important Notes / Rules ---
+      const explanationsY = Math.max(currentY + 30, 560);
+      doc.moveTo(50, explanationsY).lineTo(545, explanationsY).stroke('#e5e7eb');
+      
+      doc.fillColor('#7c2d12').fontSize(10).font('Roboto-Bold').text('Önemli Açıklamalar:', 50, explanationsY + 15);
+      doc.fillColor('#4b5563').fontSize(8.5).font('Roboto');
+      doc.text('1. Sefer kalkış saatine 6 saat veya daha az kala bilet iptali ve ücret iadesi yapılamaz.', 50, explanationsY + 32);
+      doc.text('2. Lütfen kalkış saatinden en az 30 dakika önce ilgili otogarda hazır bulununuz.', 50, explanationsY + 47);
+      doc.text('3. Bu e-bilet yasal mevzuata uygun olarak düzenlenmiş olup, mali geçerliliği bulunmaktadır.', 50, explanationsY + 62);
 
       doc.end();
 

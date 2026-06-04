@@ -18,7 +18,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Anadolu Seyahat — Online Otobüs Bileti',
+  title: 'Otobüs Seyahat — Online Otobüs Bileti',
   description:
     'Anadolu’nun köklü firmasından konforlu ve güvenli şehirlerarası otobüs bileti. Sefer ara, koltuk seç, güvenle satın al.',
 };
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="tr" className={`${inter.variable} ${jakarta.variable}`}>
-      <body className="antialiased min-h-screen bg-white text-slate-900 font-sans">
+      <body className="antialiased min-h-screen bg-[#faf8f5] text-slate-900 font-sans">
         <NextTopLoader color="#0b5fff" height={3} showSpinner={false} shadow="0 0 10px #0b5fff,0 0 5px #0b5fff" />
         {children}
         <CookieBanner />

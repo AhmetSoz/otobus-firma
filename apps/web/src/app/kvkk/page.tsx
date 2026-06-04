@@ -11,7 +11,7 @@ export default function KvkkPage() {
         <section className="space-y-2.5">
           <h2 className="font-extrabold text-slate-800 text-base">1. Veri Sorumlusu</h2>
           <p>
-            Anadolu Seyahat ("Şirket") olarak, kişisel verilerinizin güvenliğine ve gizliliğine büyük önem vermekteyiz. 6698 sayılı Kişisel Verilerin Korunması Kanunu ("Kanun") uyarınca, veri sorumlusu sıfatıyla kişisel verilerinizi aşağıda açıklanan çerçevede işlemekteyiz.
+            Otobüs Seyahat ("Şirket") olarak, kişisel verilerinizin güvenliğine ve gizliliğine büyük önem vermekteyiz. 6698 sayılı Kişisel Verilerin Korunması Kanunu ("Kanun") uyarınca, veri sorumlusu sıfatıyla kişisel verilerinizi aşağıda açıklanan çerçevede işlemekteyiz.
           </p>
         </section>
 
@@ -29,7 +29,7 @@ export default function KvkkPage() {
             <li>Otobüs bileti rezervasyon ve satış işlemlerinin gerçekleştirilmesi,</li>
             <li>Seyahat esnasında kimlik doğrulamanın yapılması ve koltuk güvenliğinin sağlanması,</li>
             <li>Ulaştırma Bakanlığı U-ETDS sistemine mevzuat gereği yasal bildirimlerin yapılması,</li>
-            <li>Ödeme işlemlerinin (iyzico güvencesiyle) ve e-Arşiv faturalandırma süreçlerinin yürütülmesi,</li>
+            <li>Ödeme işlemlerinin (güvenli ödeme altyapısı aracılığıyla) ve e-Arşiv faturalandırma süreçlerinin yürütülmesi,</li>
             <li>Herhangi bir sefer değişikliği veya iptalinde yolcu ile iletişim kurulması.</li>
           </ul>
         </section>
@@ -37,7 +37,7 @@ export default function KvkkPage() {
         <section className="space-y-2.5">
           <h2 className="font-extrabold text-slate-800 text-base">4. Kişisel Verilerin Aktarıldığı Taraflar</h2>
           <p>
-            İşlenen kişisel verileriniz, yasal yükümlülüklerin yerine getirilmesi amacıyla T.C. Ulaştırma ve Altyapı Bakanlığı (U-ETDS sistemi aracılığıyla), yetkili kamu kurum ve kuruluşları ile ödeme güvenliğinin sağlanması amacıyla iş ortaklarımız (iyzico vb.) ve e-Fatura entegratörümüz ile paylaşılmaktadır.
+            İşlenen kişisel verileriniz, yasal yükümlülüklerin yerine getirilmesi amacıyla T.C. Ulaştırma ve Altyapı Bakanlığı (U-ETDS sistemi aracılığıyla), yetkili kamu kurum ve kuruluşları ile ödeme güvenliğinin sağlanması amacıyla yetkili ödeme kuruluşu ve e-Fatura entegratörümüz ile paylaşılmaktadır.
           </p>
         </section>
 

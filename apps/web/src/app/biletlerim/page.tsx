@@ -21,33 +21,8 @@ import { ApiError, type UserProfile } from '@otobus/api-client';
 import { api, setAccessToken, getAccessToken } from '../../lib/api';
 import { SiteHeader } from '../../components/SiteHeader';
 import { SiteFooter } from '../../components/SiteFooter';
-
-function SeljukStar({ className = 'w-6 h-6' }: { className?: string }) {
-  return (
-    <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <rect x="5" y="5" width="14" height="14" rx="1" />
-      <rect x="5" y="5" width="14" height="14" rx="1" transform="rotate(45 12 12)" />
-      <circle cx="12" cy="12" r="3" className="fill-current opacity-15" />
-      <circle cx="12" cy="12" r="1" className="fill-current" />
-    </svg>
-  );
-}
-
-function AnatolianTilePattern() {
-  return (
-    <svg className="absolute inset-0 w-full h-full opacity-[0.025] pointer-events-none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <pattern id="anatolian-tile" width="80" height="80" patternUnits="userSpaceOnUse">
-          <path d="M40 0 L80 40 L40 80 L0 40 Z" fill="none" stroke="currentColor" strokeWidth="1" />
-          <rect x="30" y="30" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1" transform="rotate(45 40 40)" />
-          <circle cx="40" cy="40" r="4" fill="currentColor" />
-          <path d="M0 0 L10 10 M80 0 L70 10 M0 80 L10 70 M80 80 L70 70" stroke="currentColor" strokeWidth="1" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#anatolian-tile)" />
-    </svg>
-  );
-}
+import { SeljukStar } from '../../components/SeljukStar';
+import { AnatolianTilePattern } from '../../components/AnatolianTilePattern';
 
 function formatTrt(iso: string): string {
 

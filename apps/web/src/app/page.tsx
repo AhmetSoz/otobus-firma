@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useInView, useReducedMotion } from 'framer-motion';
 import {
   ShieldCheck,
   Ticket,
@@ -18,16 +18,20 @@ import {
   Wifi,
   MapPin,
   Star,
+  Bus,
+  Quote,
+  Clock3,
 } from 'lucide-react';
 import { tripSearchSchema, TripSearch } from '@otobus/validators';
 import { Button, CityAutocomplete, DatePicker, Skeleton } from '@otobus/ui';
 import { ApiError, type City, type TripSummary } from '@otobus/api-client';
 import { api } from '../lib/api';
 import { IMAGES } from '../lib/images';
-import { fadeUp, stagger, viewportOnce } from '../lib/motion';
+import { fadeUp, scaleIn, stagger, viewportOnce } from '../lib/motion';
 import { SiteHeader } from '../components/SiteHeader';
 import { SiteFooter } from '../components/SiteFooter';
-import { KilimDivider } from '../components/KilimDivider';
+import { SeljukStar } from '../components/SeljukStar';
+import { AnatolianTilePattern } from '../components/AnatolianTilePattern';
 
 function formatTrtTime(iso: string): string {
   return new Date(iso).toLocaleTimeString('tr-TR', {
@@ -37,30 +41,52 @@ function formatTrtTime(iso: string): string {
   });
 }
 
-function SeljukStar({ className = 'w-6 h-6' }: { className?: string }) {
+/** Süslü bölüm başlığı ayracı — baklava motifleri + ince degrade hatlar. */
+function Ornament() {
   return (
-    <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <rect x="5" y="5" width="14" height="14" rx="1" />
-      <rect x="5" y="5" width="14" height="14" rx="1" transform="rotate(45 12 12)" />
-      <circle cx="12" cy="12" r="3" className="fill-current opacity-15" />
-      <circle cx="12" cy="12" r="1" className="fill-current" />
-    </svg>
+    <div className="flex items-center justify-center gap-2 mt-3.5">
+      <span className="h-px w-12 bg-gradient-to-r from-transparent via-kiremit-300/30 to-kiremit-400/60" />
+      <svg viewBox="0 0 10 10" className="w-2 h-2 text-kiremit-300" fill="currentColor" aria-hidden="true"><path d="M5 0 L10 5 L5 10 L0 5Z" /></svg>
+      <svg viewBox="0 0 12 12" className="w-3 h-3 text-kiremit-500" fill="currentColor" aria-hidden="true"><path d="M6 0 L12 6 L6 12 L0 6Z" /></svg>
+      <svg viewBox="0 0 10 10" className="w-2 h-2 text-kiremit-300" fill="currentColor" aria-hidden="true"><path d="M5 0 L10 5 L5 10 L0 5Z" /></svg>
+      <span className="h-px w-12 bg-gradient-to-l from-transparent via-kiremit-300/30 to-kiremit-400/60" />
+    </div>
   );
 }
 
-function AnatolianTilePattern() {
+/** Görünür olduğunda 0'dan hedefe sayan animasyonlu sayaç. */
+function CountUp({ value, suffix = '', duration = 1600 }: { value: number; suffix?: string; duration?: number }) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const rawReduce = useReducedMotion();
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+  const reduce = mounted ? !!rawReduce : false;
+  const [n, setN] = React.useState(0);
+  React.useEffect(() => {
+    if (!inView) return;
+    if (reduce) {
+      setN(value);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setN(Math.round(value * eased));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, value, duration, reduce]);
   return (
-    <svg className="absolute inset-0 w-full h-full opacity-[0.025] pointer-events-none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <pattern id="anatolian-tile" width="80" height="80" patternUnits="userSpaceOnUse">
-          <path d="M40 0 L80 40 L40 80 L0 40 Z" fill="none" stroke="currentColor" strokeWidth="1" />
-          <rect x="30" y="30" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1" transform="rotate(45 40 40)" />
-          <circle cx="40" cy="40" r="4" fill="currentColor" />
-          <path d="M0 0 L10 10 M80 0 L70 10 M0 80 L10 70 M80 80 L70 70" stroke="currentColor" strokeWidth="1" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#anatolian-tile)" />
-    </svg>
+    <span ref={ref}>
+      {n}
+      {suffix}
+    </span>
   );
 }
 
@@ -69,8 +95,10 @@ interface FaqItem {
   answer: string;
 }
 
-
 export default function HomePage() {
+  const [mounted, setMounted] = React.useState(false);
+  const rawReduce = useReducedMotion();
+  const reduce = mounted ? !!rawReduce : false;
   const [cities, setCities] = React.useState<City[]>([]);
   const [results, setResults] = React.useState<TripSummary[] | null>(null);
   const [loading, setLoading] = React.useState(false);
@@ -119,13 +147,6 @@ export default function HomePage() {
     });
   }, [results, timeFilter, typeFilter, maxPrice]);
 
-  React.useEffect(() => {
-    api
-      .listCities()
-      .then(setCities)
-      .catch(() => setCities([]));
-  }, []);
-
   const {
     handleSubmit,
     control,
@@ -133,8 +154,23 @@ export default function HomePage() {
     formState: { errors },
   } = useForm<TripSearch>({
     resolver: zodResolver(tripSearchSchema),
-    defaultValues: { from: '', to: '', date: new Date().toISOString().split('T')[0], passengers: 1 },
+    defaultValues: { from: '', to: '', date: '', passengers: 1 },
   });
+
+  React.useEffect(() => {
+    setMounted(true);
+    // Bugünün tarihini Türkiye yerel saatine göre alıp inputa set ediyoruz (SSR uyumsuzluğunu önler)
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    setValue('date', `${year}-${month}-${day}`);
+
+    api
+      .listCities()
+      .then(setCities)
+      .catch(() => setCities([]));
+  }, [setValue]);
 
   const onSubmit = async (data: TripSearch) => {
     setLoading(true);
@@ -194,6 +230,24 @@ export default function HomePage() {
     { icon: Award, title: 'Yıllara Dayanan Güven', desc: 'Köklü hizmet anlayışı ve binlerce memnun yolcu.' },
   ];
 
+  const stats = [
+    { icon: Award, value: 40, suffix: '+', label: 'Yıllık Tecrübe' },
+    { icon: Bus, value: 120, suffix: '+', label: 'Günlük Sefer' },
+    { icon: MapPin, value: 50, suffix: '+', label: 'Varış Noktası' },
+    { icon: Star, value: 98, suffix: '%', label: 'Yolcu Memnuniyeti' },
+  ];
+
+  const popularRoutes = [
+    { from: 'istanbul', to: 'ankara', fromName: 'İstanbul', toName: 'Ankara', price: 650, dur: '5s 30dk' },
+    { from: 'istanbul', to: 'izmir', fromName: 'İstanbul', toName: 'İzmir', price: 700, dur: '6s 00dk' },
+    { from: 'istanbul', to: 'antalya', fromName: 'İstanbul', toName: 'Antalya', price: 850, dur: '8s 00dk' },
+    { from: 'ankara', to: 'izmir', fromName: 'Ankara', toName: 'İzmir', price: 700, dur: '7s 00dk' },
+    { from: 'ankara', to: 'antalya', fromName: 'Ankara', toName: 'Antalya', price: 650, dur: '6s 00dk' },
+    { from: 'istanbul', to: 'trabzon', fromName: 'İstanbul', toName: 'Trabzon', price: 1100, dur: '15s 00dk' },
+    { from: 'ankara', to: 'konya', fromName: 'Ankara', toName: 'Konya', price: 450, dur: '3s 30dk' },
+    { from: 'istanbul', to: 'bursa', fromName: 'İstanbul', toName: 'Bursa', price: 350, dur: '2s 30dk' },
+  ];
+
   const testimonials = [
     { name: 'Mehmet A.', city: 'Trabzon', text: 'Yıllardır bu firmayla seyahat ediyorum, koltuklar çok rahat ve seferler hep dakik.' },
     { name: 'Ayşe K.', city: 'Ankara', text: 'Bileti telefondan saniyeler içinde aldım, koltuk seçimi çok kolaydı. Teşekkürler.' },
@@ -201,14 +255,14 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-white">
+    <div className="flex flex-col min-h-screen bg-[#faf8f5]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebSite',
-            name: 'Anadolu Seyahat',
+            name: 'Otobüs Seyahat',
             url: 'http://localhost:3000',
             description: 'Anadolu’nun köklü firmasından konforlu ve güvenli şehirlerarası otobüs bileti.',
           }),
@@ -218,18 +272,33 @@ export default function HomePage() {
       <SiteHeader />
 
       <main className="flex-grow">
-        {/* HERO — gerçek görselli */}
+        {/* HERO — gerçek görselli, katmanlı Anadolu kompozisyonu */}
         <section className="relative">
-          <div className="relative min-h-[600px] flex items-center">
-            <Image
-              src={IMAGES.hero}
-              alt="Anadolu yollarında konforlu otobüs yolculuğu"
-              fill
-              priority
-              className="object-cover"
-              sizes="100vw"
-            />
-            <div className="absolute inset-0 bg-gradient-to-br from-slate-950/85 via-slate-900/70 to-brand-900/60" />
+          <div className="relative min-h-[640px] flex items-center">
+            {/* Görsel sarmalayıcı — overflow burada (açılır şehir listesi kırpılmasın), yavaş Ken Burns yakınlaşma */}
+            <div className="absolute inset-0 overflow-hidden">
+              <motion.div
+                className="absolute inset-0"
+                initial={reduce ? false : { scale: 1.12 }}
+                animate={reduce ? false : { scale: 1 }}
+                transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <Image
+                  src={IMAGES.hero}
+                  alt="Alacakaranlıkta dağ yolunda şehirlerarası otobüs"
+                  fill
+                  priority
+                  className="object-cover object-center"
+                  sizes="100vw"
+                />
+              </motion.div>
+            </div>
+            {/* Katmanlı degrade — sol tarafı koyulaştırarak yazı okunurluğu + üst/alt karartma */}
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/92 via-slate-950/65 to-slate-950/25" />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/45" />
+            <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_15%_50%,rgba(194,65,12,0.20),transparent_60%)]" />
+            {/* İnce Anadolu deseni dokusu */}
+            <AnatolianTilePattern opacity={0.04} color="#ffffff" />
 
             <div className="relative z-10 max-w-6xl mx-auto px-4 w-full py-16">
               <motion.div variants={stagger} initial="hidden" animate="show" className="max-w-2xl">
@@ -238,7 +307,7 @@ export default function HomePage() {
                   className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-kiremit-950/40 text-kiremit-100 text-xs font-bold uppercase tracking-wider border border-kiremit-500/30 backdrop-blur"
                 >
                   <Award className="w-3.5 h-3.5 text-kiremit-400" />
-                  Anadolu’nun Köklü Otobüs Firması
+                  1985’ten Beri Anadolu’nun Yollarında
                 </motion.span>
                 <motion.h1
                   variants={fadeUp}
@@ -257,22 +326,13 @@ export default function HomePage() {
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, ease: 'easeOut', delay: 0.25 }}
-                className="mt-10 bg-white rounded-3xl shadow-card border-2 border-kiremit-100/90 p-6 md:p-7 max-w-5xl relative overflow-hidden"
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
+                className="mt-10 bg-white rounded-3xl shadow-card border border-slate-200/80 p-6 md:p-7 max-w-5xl relative z-20"
               >
-                {/* Köşe Kilim Süslemeleri */}
-                <div className="absolute top-0 left-0 w-8 h-8 text-kiremit-600/15 pointer-events-none">
-                  <svg width="100%" height="100%" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M0 0 L32 0 M0 0 L0 32 M0 8 L24 8 M8 0 L8 24 M0 16 L16 16 M16 0 L16 16" />
-                  </svg>
-                </div>
-                <div className="absolute bottom-0 right-0 w-8 h-8 text-kiremit-600/15 pointer-events-none rotate-180">
-                  <svg width="100%" height="100%" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M0 0 L32 0 M0 0 L0 32 M0 8 L24 8 M8 0 L8 24 M0 16 L16 16 M16 0 L16 16" />
-                  </svg>
-                </div>
+                {/* Üst ince kiremit aksan şeridi */}
+                <div className="absolute top-0 left-8 right-8 h-0.5 bg-gradient-to-r from-transparent via-kiremit-400/60 to-transparent rounded-full" />
 
-                <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 md:grid-cols-4 gap-5 items-end relative z-10">
+                <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 md:grid-cols-4 gap-5 items-end relative">
                   <Controller
                     name="from"
                     control={control}
@@ -357,10 +417,22 @@ export default function HomePage() {
                 )}
               </motion.div>
             </div>
+
+            {/* Aşağı kaydır ipucu */}
+            {!reduce && (
+              <motion.div
+                aria-hidden
+                className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/55 z-10 hidden md:block"
+                animate={{ y: [0, 9, 0] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <ChevronDown className="w-7 h-7" />
+              </motion.div>
+            )}
           </div>
 
           {/* Güven şeridi */}
-          <div className="bg-white border-b border-slate-100/80">
+          <div className="bg-[#fcfaf7] border-b border-stone-200/50">
             <motion.div
               variants={stagger}
               initial="hidden"
@@ -382,7 +454,6 @@ export default function HomePage() {
             </motion.div>
           </div>
         </section>
-
 
         {/* SONUÇLAR */}
         <div ref={resultsRef}>
@@ -608,6 +679,62 @@ export default function HomePage() {
           )}
         </div>
 
+        {/* KÖKLÜ FİRMA — hikâye + sayaç animasyonlu istatistikler */}
+        <section id="hakkimizda" className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-900 to-brand-950 text-white scroll-mt-20">
+          <AnatolianTilePattern opacity={0.04} color="#ffffff" />
+          {/* Yumuşak renk geçişi — komşu beyaz bölümlere eriyen kenarlar */}
+          <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-[#faf8f5] to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#faf8f5] to-transparent pointer-events-none" />
+          <div className="relative z-10 max-w-6xl mx-auto px-4 py-16 md:py-20 grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <motion.div variants={scaleIn} initial="hidden" whileInView="show" viewport={viewportOnce} className="relative">
+              <div className="relative aspect-[4/5] sm:aspect-[5/4] md:aspect-[4/5] rounded-3xl overflow-hidden ring-1 ring-white/10 shadow-card">
+                <Image
+                  src={IMAGES.heritage}
+                  alt="Anadolu’nun köklü seyahat geleneği"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 45vw"
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
+              </div>
+              {/* Kilim köşe çerçeveleri */}
+              <div className="absolute -top-3 -left-3 w-16 h-16 border-t-2 border-l-2 border-kiremit-500/70 rounded-tl-3xl" />
+              <div className="absolute -bottom-3 -right-3 w-16 h-16 border-b-2 border-r-2 border-kiremit-500/70 rounded-br-3xl" />
+            </motion.div>
+
+            <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={viewportOnce}>
+              <motion.span
+                variants={fadeUp}
+                className="inline-flex items-center gap-2 text-kiremit-300 text-xs font-bold uppercase tracking-widest"
+              >
+                <SeljukStar className="w-5 h-5" />
+                Köklü Firma
+              </motion.span>
+              <motion.h2 variants={fadeUp} className="font-display text-3xl md:text-4xl font-extrabold mt-4 leading-tight">
+                Anadolu’nun köklü <span className="text-kiremit-300">seyahat geleneği</span>
+              </motion.h2>
+              <motion.p variants={fadeUp} className="text-slate-300 mt-4 leading-relaxed max-w-lg">
+                Kuşaklardır aynı titizlikle; bakımlı araçlarımız, deneyimli kaptanlarımız ve güler yüzlü ekibimizle
+                memleketin dört bir yanına güven, konfor ve dakiklikle ulaştırıyoruz.
+              </motion.p>
+
+              <motion.div variants={fadeUp} className="grid grid-cols-2 gap-4 mt-8">
+                {stats.map((s) => (
+                  <div key={s.label} className="rounded-2xl bg-white/5 border border-white/10 p-4 backdrop-blur-sm">
+                    <span className="inline-flex w-9 h-9 rounded-xl bg-kiremit-500/15 text-kiremit-300 items-center justify-center">
+                      <s.icon className="w-5 h-5" />
+                    </span>
+                    <p className="font-display text-3xl font-black mt-3 tracking-tight">
+                      <CountUp value={s.value} suffix={s.suffix} />
+                    </p>
+                    <p className="text-xs text-slate-400 font-semibold mt-0.5">{s.label}</p>
+                  </div>
+                ))}
+              </motion.div>
+            </motion.div>
+          </div>
+        </section>
+
         {/* POPÜLER DESTİNASYONLAR — gerçek görselli kartlar */}
         <section className="max-w-6xl mx-auto py-16 px-4">
           <motion.div
@@ -617,15 +744,10 @@ export default function HomePage() {
             transition={{ duration: 0.5 }}
             className="text-center mb-10"
           >
-            <h2 className="font-display text-3xl font-extrabold text-slate-900 mb-2">Popüler Destinasyonlar</h2>
-            <div className="flex items-center justify-center gap-3 mt-3.5 mb-2">
-              <span className="h-[1.5px] w-8 bg-kiremit-200" />
-              <SeljukStar className="w-5 h-5 text-kiremit-600" />
-              <span className="h-[1.5px] w-8 bg-kiremit-200" />
-            </div>
-            <p className="text-slate-500 font-medium">Anadolu’nun gözde şehirlerine konforlu seferler.</p>
+            <h2 className="font-display text-3xl font-extrabold text-slate-900">Popüler Destinasyonlar</h2>
+            <Ornament />
+            <p className="text-slate-500 font-medium mt-3">Anadolu’nun gözde şehirlerine konforlu seferler.</p>
           </motion.div>
-
 
           <motion.div
             variants={stagger}
@@ -637,23 +759,30 @@ export default function HomePage() {
             {IMAGES.destinations.map((d) => (
               <motion.button
                 key={d.slug}
-                variants={fadeUp}
-                whileHover={{ y: -4 }}
+                variants={scaleIn}
+                whileHover={{ y: -6 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 22 }}
                 onClick={() => selectPopularRoute('istanbul', d.slug === 'istanbul' ? 'ankara' : d.slug)}
-                className="group relative rounded-3xl overflow-hidden ring-1 ring-slate-200 shadow-soft aspect-[4/5] text-left"
+                className="group relative rounded-3xl overflow-hidden ring-1 ring-slate-200/80 shadow-card aspect-[4/5] text-left"
               >
                 <Image
                   src={d.img}
                   alt={`${d.name} otobüs seferleri`}
                   fill
                   sizes="(max-width: 1024px) 50vw, 25vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-110"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.09]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/20 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-4">
-                  <p className="text-white font-display font-extrabold text-lg">{d.name}</p>
-                  <span className="inline-flex items-center gap-1 text-brand-200 text-xs font-semibold mt-0.5">
-                    Seferleri gör <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent" />
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-t from-kiremit-900/45 to-transparent" />
+                {/* Köşe Selçuk motifi */}
+                <div className="absolute top-3 right-3 text-white/30 group-hover:text-kiremit-200/80 transition-colors duration-300">
+                  <SeljukStar className="w-6 h-6" />
+                </div>
+                <div className="absolute inset-x-0 bottom-0 p-4">
+                  <p className="text-[11px] font-bold text-kiremit-200 uppercase tracking-wider">{d.note}</p>
+                  <p className="text-white font-display font-extrabold text-xl leading-tight mt-0.5">{d.name}</p>
+                  <span className="inline-flex items-center gap-1 text-white/85 text-xs font-bold mt-1.5 group-hover:text-white transition-colors">
+                    Seferleri gör <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                   </span>
                 </div>
               </motion.button>
@@ -661,11 +790,63 @@ export default function HomePage() {
           </motion.div>
         </section>
 
-        <KilimDivider />
+        {/* POPÜLER HATLAR — gerçek güzergahlar, tıklayınca arar */}
+        <section id="populer-hatlar" className="max-w-6xl mx-auto py-16 px-4 scroll-mt-24">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={viewportOnce}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-10"
+          >
+            <h2 className="font-display text-3xl font-extrabold text-slate-900">Popüler Hatlar</h2>
+            <Ornament />
+            <p className="text-slate-500 font-medium mt-3">En çok tercih edilen güzergahlarda uygun fiyatlı seferler.</p>
+          </motion.div>
+
+          <motion.div
+            variants={stagger}
+            initial="hidden"
+            whileInView="show"
+            viewport={viewportOnce}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+          >
+            {popularRoutes.map((r) => (
+              <motion.button
+                key={`${r.from}-${r.to}`}
+                variants={scaleIn}
+                whileHover={{ y: -4 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+                onClick={() => selectPopularRoute(r.from, r.to)}
+                className="group text-left bg-white rounded-2xl border border-slate-200/80 shadow-soft hover:shadow-card hover:border-brand-200 transition-all p-5"
+              >
+                <div className="flex items-center gap-2 text-slate-800">
+                  <span className="font-display font-extrabold text-lg leading-tight">{r.fromName}</span>
+                  <ArrowRight className="w-4 h-4 text-kiremit-500 group-hover:translate-x-0.5 transition-transform flex-shrink-0" />
+                  <span className="font-display font-extrabold text-lg leading-tight">{r.toName}</span>
+                </div>
+                <div className="flex items-center gap-3 mt-2 text-xs font-medium text-slate-400">
+                  <span className="inline-flex items-center gap-1">
+                    <Clock3 className="w-3.5 h-3.5" /> {r.dur}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Bus className="w-3.5 h-3.5" /> Her gün
+                  </span>
+                </div>
+                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                  <span className="text-xs text-slate-400 font-semibold">başlayan fiyatlarla</span>
+                  <span className="font-display text-xl font-black text-brand-600 tracking-tight">
+                    {r.price} <span className="text-sm font-bold">₺</span>
+                  </span>
+                </div>
+              </motion.button>
+            ))}
+          </motion.div>
+        </section>
 
         {/* NEDEN BİZ */}
-        <section className="bg-stone-50/70 border-y border-stone-200/50 py-16 px-4 relative overflow-hidden">
-          <AnatolianTilePattern />
+        <section className="bg-[#faf6f0]/70 border-y border-stone-200/50 py-16 px-4 relative overflow-hidden">
+          <AnatolianTilePattern color="#a8a29e" />
           <div className="max-w-6xl mx-auto relative z-10">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -674,13 +855,9 @@ export default function HomePage() {
               transition={{ duration: 0.5 }}
               className="text-center mb-12"
             >
-              <h2 className="font-display text-3xl font-extrabold text-slate-900 mb-2">Neden Anadolu Seyahat?</h2>
-              <div className="flex items-center justify-center gap-3 mt-3.5 mb-2.5">
-                <span className="h-[1.5px] w-8 bg-kiremit-200" />
-                <SeljukStar className="w-5 h-5 text-kiremit-600" />
-                <span className="h-[1.5px] w-8 bg-kiremit-200" />
-              </div>
-              <p className="text-slate-500 font-medium max-w-lg mx-auto">
+              <h2 className="font-display text-3xl font-extrabold text-slate-900">Neden Otobüs Seyahat?</h2>
+              <Ornament />
+              <p className="text-slate-500 font-medium max-w-lg mx-auto mt-3">
                 Yıllara dayanan tecrübeyi modern teknolojiyle buluşturuyoruz.
               </p>
             </motion.div>
@@ -694,8 +871,9 @@ export default function HomePage() {
               {features.map((f) => (
                 <motion.div
                   key={f.title}
-                  variants={fadeUp}
-                  className="bg-white rounded-2xl p-6 border-t-4 border-kiremit-600 shadow-soft relative overflow-hidden"
+                  variants={scaleIn}
+                  whileHover={{ y: -5 }}
+                  className="bg-white rounded-2xl p-6 border-t-4 border-kiremit-600 shadow-soft hover:shadow-card transition-shadow relative overflow-hidden"
                 >
                   <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-kiremit-600 to-kiremit-800 text-white flex items-center justify-center shadow-soft">
                     <f.icon className="w-6 h-6" />
@@ -708,7 +886,6 @@ export default function HomePage() {
           </div>
         </section>
 
-
         {/* YORUMLAR */}
         <section className="max-w-6xl mx-auto py-16 px-4">
           <motion.div
@@ -718,12 +895,8 @@ export default function HomePage() {
             transition={{ duration: 0.5 }}
             className="text-center mb-10"
           >
-            <h2 className="font-display text-3xl font-extrabold text-slate-900 text-center">Yolcularımız Ne Diyor?</h2>
-            <div className="flex items-center justify-center gap-3 mt-3.5">
-              <span className="h-[1.5px] w-8 bg-kiremit-200" />
-              <SeljukStar className="w-5 h-5 text-kiremit-600" />
-              <span className="h-[1.5px] w-8 bg-kiremit-200" />
-            </div>
+            <h2 className="font-display text-3xl font-extrabold text-slate-900">Yolcularımız Ne Diyor?</h2>
+            <Ornament />
           </motion.div>
           <motion.div
             variants={stagger}
@@ -733,7 +906,13 @@ export default function HomePage() {
             className="grid grid-cols-1 md:grid-cols-3 gap-5"
           >
             {testimonials.map((t) => (
-              <motion.div key={t.name} variants={fadeUp} className="bg-white rounded-2xl p-6 border border-stone-100 shadow-soft relative overflow-hidden">
+              <motion.div
+                key={t.name}
+                variants={scaleIn}
+                whileHover={{ y: -4 }}
+                className="bg-white rounded-2xl p-6 border border-stone-100 shadow-soft hover:shadow-card transition-shadow relative overflow-hidden"
+              >
+                <Quote className="absolute top-4 right-4 w-9 h-9 text-kiremit-100" />
                 <div className="absolute -bottom-2 -right-2 text-stone-100/60 w-16 h-16 pointer-events-none">
                   <SeljukStar className="w-full h-full" />
                 </div>
@@ -757,16 +936,13 @@ export default function HomePage() {
           </motion.div>
         </section>
 
-
         {/* SSS */}
-        <section className="bg-stone-50/70 border-t border-stone-200/50 py-16 px-4 relative overflow-hidden">
-          <AnatolianTilePattern />
+        <section id="sss" className="bg-[#faf6f0]/70 border-t border-stone-200/50 py-16 px-4 relative overflow-hidden scroll-mt-20">
+          <AnatolianTilePattern color="#a8a29e" />
           <div className="max-w-3xl mx-auto relative z-10">
             <h2 className="font-display text-3xl font-extrabold text-slate-900 text-center">Sıkça Sorulan Sorular</h2>
-            <div className="flex items-center justify-center gap-3 mt-3.5 mb-10">
-              <span className="h-[1.5px] w-8 bg-kiremit-200" />
-              <SeljukStar className="w-5 h-5 text-kiremit-600" />
-              <span className="h-[1.5px] w-8 bg-kiremit-200" />
+            <div className="mb-10">
+              <Ornament />
             </div>
             <div className="space-y-3">
               {faqItems.map((item, idx) => {
@@ -803,6 +979,43 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* KAPANIŞ ÇAĞRISI */}
+        <section className="relative overflow-hidden bg-gradient-to-r from-kiremit-600 to-kiremit-700 text-white">
+          <AnatolianTilePattern opacity={0.07} color="#ffffff" />
+          <div className="relative z-10 max-w-5xl mx-auto px-4 py-16 text-center">
+            <motion.h2
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={viewportOnce}
+              transition={{ duration: 0.5 }}
+              className="font-display text-3xl md:text-4xl font-extrabold"
+            >
+              Yolculuğunuz bir tık uzakta
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={viewportOnce}
+              transition={{ duration: 0.5, delay: 0.08 }}
+              className="text-kiremit-50/90 mt-3 max-w-xl mx-auto font-medium"
+            >
+              Seferinizi seçin, koltuğunuzu ayırtın; e-biletiniz QR koduyla anında cebinizde.
+            </motion.p>
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={viewportOnce}
+              transition={{ duration: 0.5, delay: 0.16 }}
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })}
+              className="mt-8 inline-flex items-center gap-2 bg-white text-kiremit-700 font-bold px-7 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition-shadow"
+            >
+              <Search className="w-4 h-4" /> Hemen Sefer Ara
+            </motion.button>
+          </div>
+        </section>
       </main>
 
       <SiteFooter />

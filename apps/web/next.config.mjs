@@ -7,6 +7,7 @@ const nextConfig = {
       { protocol: 'https', hostname: 'picsum.photos' },
     ],
   },
+  devIndicators: false,
 };
 
 export default nextConfig;

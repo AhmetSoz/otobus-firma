@@ -1,12 +1,10 @@
 import Link from 'next/link';
 import { Phone, Mail, MapPin } from 'lucide-react';
 import { Logo } from './Logo';
-import { KilimDivider } from './KilimDivider';
 
 export function SiteFooter() {
   return (
-    <footer className="bg-slate-900 text-slate-400">
-      <KilimDivider />
+    <footer className="bg-slate-900 text-slate-400 border-t border-slate-800/60">
       <div className="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
         <div className="md:col-span-1">
           <Logo light />
@@ -30,14 +28,14 @@ export function SiteFooter() {
             <Link href="/gizlilik" className="hover:text-white transition-colors">Gizlilik ve Çerez Politikası</Link>
           </div>
         </div>
-        <div>
+        <div id="iletisim" className="scroll-mt-24">
           <h4 className="font-bold text-white mb-3">İletişim</h4>
           <ul className="space-y-2.5 font-medium">
             <li className="flex items-center gap-2.5">
               <Phone className="w-4 h-4 text-brand-400 flex-shrink-0" /> 0850 390 00 00
             </li>
             <li className="flex items-center gap-2.5">
-              <Mail className="w-4 h-4 text-brand-400 flex-shrink-0" /> destek@anadoluseyahat.com
+              <Mail className="w-4 h-4 text-brand-400 flex-shrink-0" /> destek@otobusseyahat.com
             </li>
             <li className="flex items-center gap-2.5">
               <MapPin className="w-4 h-4 text-brand-400 flex-shrink-0" /> Türkiye geneli seferler
@@ -47,7 +45,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-slate-800">
         <div className="max-w-6xl mx-auto px-4 py-5 text-center text-xs text-slate-500 font-medium">
-          © 2026 Anadolu Seyahat · U-ETDS ve KVKK uyumlu · Güvenli ödeme altyapısı
+          © 2026 Otobüs Seyahat · U-ETDS ve KVKK uyumlu · Güvenli ödeme altyapısı
         </div>
       </div>
     </footer>

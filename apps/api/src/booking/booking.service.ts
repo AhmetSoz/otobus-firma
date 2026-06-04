@@ -176,7 +176,7 @@ export class BookingService {
     });
     if (
       !booking ||
-      !booking.passengers.some((p) => p.lastName.toLowerCase() === lastName.toLowerCase())
+      !booking.passengers.some((p) => p.lastName.toLocaleLowerCase('tr-TR') === lastName.toLocaleLowerCase('tr-TR'))
     ) {
       throw new NotFoundException('Bilet bulunamadı');
     }
@@ -242,7 +242,7 @@ export class BookingService {
     }
 
     const matches = booking.passengers.some(
-      (p) => p.lastName.toLowerCase() === lastName.toLowerCase(),
+      (p) => p.lastName.toLocaleLowerCase('tr-TR') === lastName.toLocaleLowerCase('tr-TR'),
     );
     if (!matches) {
       throw new BadRequestException('Rezervasyon bilgileri uyuşmuyor');
